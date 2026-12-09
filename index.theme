@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Gruvbox-Orange-Dark
+Comment=Gruvbox dark theme with orange primary, aligned with the galaxy-shell palette (HolliShake/galaxy-shell) for GTK 2, 3 and 4
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Gruvbox-Orange-Dark
+MetacityTheme=Gruvbox-Orange-Dark
+CursorTheme=Gruvbox-Charcoal
+IconTheme=Gruvbox-Dark
+ButtonLayout=menu:minimize,maximize,close

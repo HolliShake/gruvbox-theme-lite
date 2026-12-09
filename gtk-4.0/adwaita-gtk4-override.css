@@ -1,0 +1,179 @@
+/* ==========================================================================
+ * Gruvbox-Orange-Dark override for libadwaita / Adwaita GTK 4 apps
+ * --------------------------------------------------------------------------
+ * Palette aligned with HolliShake/galaxy-shell (Common/theme.c):
+ *   PAL_BG #282828 · PAL_PANEL #32302f · PRIMARY orange #fe8019 ·
+ *   ON_PRIMARY #ebdbb2 · SECONDARY #d3869b · TERTIARY yellow #fabd2f ·
+ *   AQUA #8ec07c · DANGER #fb4934  (no blue, no green).
+ *
+ * libadwaita apps ignore the installed GTK theme; copy this file to
+ *
+ *     ~/.config/gtk-4.0/gtk.css
+ *
+ * libadwaita only honors a subset of CSS, so this is a pragmatic
+ * recolor, not a full theme. Warnings printed by apps about
+ * unsupported properties can be ignored.
+ * ========================================================================== */
+
+@define-color bg0 #282828;
+@define-color bg0_soft #32302f;
+@define-color bg1 #3c3836;
+@define-color bg2 #504945;
+@define-color bg3 #665c54;
+@define-color bg4 #7c6f64;
+@define-color fg0 #fbf1c7;
+@define-color fg1 #ebdbb2;
+@define-color fg3 #bdae93;
+@define-color fg4 #a89984;
+@define-color gruv_orange #fe8019;
+@define-color gruv_purple #d3869b;
+@define-color gruv_yellow #fabd2f;
+@define-color gruv_aqua #8ec07c;
+@define-color gruv_red #fb4934;
+
+/* --- windows, dialogs, popovers ------------------------------- */
+window,
+dialog,
+popover {
+  background-color: @bg0;
+  color: @fg1;
+}
+
+/* --- headerbars (PAL_PANEL) ------------------------------------ */
+headerbar {
+  background-color: @bg0_soft;
+  color: @fg1;
+  border-bottom: 1px solid @bg2;
+}
+
+/* --- content views (text, lists, grids) ----------------------- */
+.view,
+textview > text,
+iconview,
+listview,
+columnview,
+gridview {
+  background-color: @bg0;
+  color: @fg1;
+}
+
+/* --- plain buttons and flat buttons ---------------------------- */
+button {
+  color: @fg1;
+}
+
+button.flat:hover {
+  background-color: @bg2;
+  color: @fg0;
+}
+
+button.suggested-action {
+  background-color: @gruv_orange;
+  color: #282828;   /* PAL_BG text, per Components/button.c PRIMARY variant */
+}
+
+button.destructive-action {
+  background-color: @gruv_red;
+  color: @fg0;
+}
+
+/* --- entries -------------------------------------------------- */
+entry,
+searchbar entry,
+passwordentry {
+  background-color: @bg0;
+  color: @fg1;
+  border: 1px solid @bg3;
+}
+
+/* --- list rows: orange selection, cream text ------------------- */
+listview > row:hover {
+  background-color: @bg0_soft;
+}
+
+listview > row:selected,
+gridview > child:selected {
+  background-color: @gruv_orange;
+  color: @fg1;
+}
+
+/* --- text selection ------------------------------------------- */
+selection {
+  background-color: @gruv_orange;
+  color: @fg1;
+}
+
+/* --- check / radio marks: on-state = aqua (Components/toggle.c) --- */
+checkbutton:checked {
+  color: @gruv_aqua;
+}
+
+radiobutton:checked {
+  color: @gruv_aqua;
+}
+
+/* --- switches: ON = aqua + dark knob (Components/toggle.c) ------ */
+switch:checked {
+  background-color: @gruv_aqua;
+}
+
+switch slider {
+  background-color: @fg4;
+}
+
+switch:checked slider {
+  background-color: #282828;
+}
+
+/* --- scrollbars ----------------------------------------------- */
+scrollbar slider {
+  background-color: @bg4;
+}
+
+scrollbar slider:hover {
+  background-color: @fg4;
+}
+
+/* --- links: aqua, visited purple ------------------------------ */
+link {
+  color: @gruv_aqua;
+}
+
+link:visited {
+  color: @gruv_purple;
+}
+
+/* --- calendar month-nav arrows "<" ">": semi-rounded square
+ *     chrome (FRAME_BG + FRAME border), orange hover fill ------ */
+calendar {
+  background-color: @bg0;
+  color: @fg1;
+}
+
+/* day cells stay flat so only the "<" ">" arrows get the box */
+calendar > grid > button {
+  background-color: transparent;
+  color: @fg1;
+  border: none;
+}
+
+calendar > header > button {
+  color: @fg4;
+  background-color: @bg2;
+  border: 1px solid @bg3;
+  border-radius: 4px;
+  padding: 3px 7px;
+  margin: 2px;
+}
+
+calendar > header > button:hover {
+  color: @fg0;
+  background-color: @gruv_orange;
+  border-color: @gruv_orange;
+}
+
+/* --- tooltips ------------------------------------------------- */
+tooltip {
+  background-color: @bg0_soft;
+  color: @fg1;
+}

@@ -1,0 +1,89 @@
+# Gruvbox-Orange-Dark for GTK 2
+# Palette aligned with HolliShake/galaxy-shell (Common/theme.c):
+#   BG #282828, PANEL #32302f, PRIMARY orange #fe8019,
+#   ON_PRIMARY #ebdbb2, SECONDARY purple #d3869b, TERTIARY yellow #fabd2f,
+#   AQUA #8ec07c, DANGER #fb4934.
+# Colors only (no engine required) - works with the default GTK2 engine.
+
+gtk-auto-mnemonics = 1
+
+style "gruvbox-default" {
+  GtkWidget::focus-line-width = 1
+  GtkWidget::focus-padding    = 0
+
+  bg[NORMAL]        = "#282828"   # PAL_BG
+  bg[PRELIGHT]      = "#32302f"   # PAL_PANEL
+  bg[ACTIVE]        = "#504945"   # PAL_PRIMARY_CONTAINER
+  bg[SELECTED]      = "#fe8019"   # PAL_PRIMARY
+  bg[INSENSITIVE]   = "#282828"
+
+  fg[NORMAL]        = "#ebdbb2"   # PAL_TEXT
+  fg[PRELIGHT]      = "#fbf1c7"   # fg0
+  fg[ACTIVE]        = "#ebdbb2"
+  fg[SELECTED]      = "#ebdbb2"   # PAL_ON_PRIMARY
+  fg[INSENSITIVE]   = "#a89984"   # PAL_TEXT_DIM
+
+  base[NORMAL]      = "#282828"
+  base[PRELIGHT]    = "#282828"
+  base[ACTIVE]      = "#282828"
+  base[SELECTED]    = "#fe8019"   # PAL_PRIMARY
+  base[INSENSITIVE] = "#282828"
+
+  text[NORMAL]      = "#ebdbb2"
+  text[PRELIGHT]    = "#ebdbb2"
+  text[ACTIVE]      = "#ebdbb2"
+  text[SELECTED]    = "#ebdbb2"   # PAL_ON_PRIMARY
+  text[INSENSITIVE] = "#a89984"
+
+  xthickness = 1
+  ythickness = 1
+}
+
+# Menus: PAL_PANEL surface
+style "gruvbox-menu" = "gruvbox-default" {
+  bg[NORMAL]        = "#32302f"
+  bg[PRELIGHT]      = "#504945"
+  bg[ACTIVE]        = "#665c54"
+  bg[INSENSITIVE]   = "#32302f"
+}
+
+# Menu items: orange prelight with cream text
+style "gruvbox-menu-item" = "gruvbox-default" {
+  xthickness = 3
+  ythickness = 3
+  bg[PRELIGHT]      = "#fe8019"   # PAL_PRIMARY
+  fg[PRELIGHT]      = "#ebdbb2"   # PAL_ON_PRIMARY
+  fg[NORMAL]        = "#ebdbb2"
+  text[PRELIGHT]    = "#ebdbb2"
+}
+
+# Tooltips
+style "gruvbox-tooltips" {
+  bg[NORMAL]        = "#32302f"
+  bg[ACTIVE]        = "#32302f"
+  fg[NORMAL]        = "#ebdbb2"
+  xthickness = 4
+  ythickness = 4
+}
+
+# Toolbar / menubar: PAL_PANEL
+style "gruvbox-bar" = "gruvbox-default" {
+  bg[NORMAL]        = "#32302f"
+  bg[ACTIVE]        = "#3c3836"
+  bg[PRELIGHT]      = "#3c3836"
+}
+
+# Notebook
+style "gruvbox-notebook" = "gruvbox-default" {
+  bg[NORMAL]        = "#32302f"
+  bg[ACTIVE]        = "#3c3836"
+}
+
+class "GtkWidget"      style "gruvbox-default"
+class "GtkMenu"        style "gruvbox-menu"
+widget_class "*<GtkMenuBar>*"          style "gruvbox-bar"
+widget_class "*<GtkMenuItem>*"         style "gruvbox-menu-item"
+widget_class "*<GtkToolbar>*"           style "gruvbox-bar"
+widget_class "*<GtkNotebook>*"          style "gruvbox-notebook"
+widget "gtk-tooltip"   style "gruvbox-tooltips"
+widget "gtk-tooltips"  style "gruvbox-tooltips"
