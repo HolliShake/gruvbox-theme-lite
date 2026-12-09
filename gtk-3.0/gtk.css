@@ -306,6 +306,17 @@ headerbar:backdrop,
   color: @fg4;
 }
 
+/* Header bar children fill the bar's full content height by default, which
+ * stretches the buttons of dialog/file-chooser header bars (Cancel, Open,
+ * Save...) well past their natural height.  The 5px margins keep them at
+ * their natural height (24px min + 8px padding + 2px border = 34px) inside
+ * the 44px content area.  The window buttons center themselves. */
+headerbar button:not(.titlebutton),
+.titlebar button:not(.titlebutton) {
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
 headerbar button:not(.suggested-action):not(.destructive-action) {
   background-color: @bg2;
   border-color: @bg3;

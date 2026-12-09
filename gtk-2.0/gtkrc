@@ -79,8 +79,19 @@ style "gruvbox-notebook" = "gruvbox-default" {
   bg[ACTIVE]        = "#3c3836"
 }
 
+# Dialog / button-box sizing.  GTK2 forces every button-box child to at
+# least 85x27 px (and 4 px of extra internal padding), which makes short
+# labels such as OK / Cancel look stretched.  Relax those minimums.
+style "gruvbox-buttonbox" {
+  GtkButtonBox::child-min-width      = 64
+  GtkButtonBox::child-min-height     = 24
+  GtkButtonBox::child-internal-pad-x = 2
+  GtkButtonBox::child-internal-pad-y = 0
+}
+
 class "GtkWidget"      style "gruvbox-default"
 class "GtkMenu"        style "gruvbox-menu"
+class "GtkButtonBox"   style "gruvbox-buttonbox"
 widget_class "*<GtkMenuBar>*"          style "gruvbox-bar"
 widget_class "*<GtkMenuItem>*"         style "gruvbox-menu-item"
 widget_class "*<GtkToolbar>*"           style "gruvbox-bar"
