@@ -23,11 +23,11 @@ style "gruvbox-default" {
   fg[SELECTED]      = "#ebdbb2"   # PAL_ON_PRIMARY
   fg[INSENSITIVE]   = "#a89984"   # PAL_TEXT_DIM
 
-  base[NORMAL]      = "#282828"
-  base[PRELIGHT]    = "#282828"
+  base[NORMAL]      = "#1d2021"   # bg0_hard: sunken entry wells vs bg0 #282828
+  base[PRELIGHT]    = "#1d2021"
   base[ACTIVE]      = "#282828"
   base[SELECTED]    = "#fe8019"   # PAL_PRIMARY
-  base[INSENSITIVE] = "#282828"
+  base[INSENSITIVE] = "#32302f"
 
   text[NORMAL]      = "#ebdbb2"
   text[PRELIGHT]    = "#ebdbb2"

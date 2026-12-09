@@ -72,11 +72,11 @@
  * Base
  * ========================================================================== */
 * {
-  outline-style: dashed;
-  outline-width: 1px;
+  outline-style: solid;
+  outline-width: 2px;
   outline-offset: -3px;
   outline-color: @ac_yellow;
-  -gtk-outline-radius: 2px;
+  -gtk-outline-radius: 4px;
   -gtk-secondary-caret-color: @ac_orange;
 }
 
@@ -260,10 +260,10 @@ entry,
 searchentry,
 passwordentry {
   min-height: 28px;
-  padding: 2px 10px;
-  border: 1px solid @bg3;
-  border-radius: 8px;
-  background-color: @bg0;
+  padding: 4px 10px;
+  border: 1px solid @bg2;
+  border-radius: 6px;
+  background-color: @bg0_hard;
   color: @fg1;
   caret-color: @ac_yellow;
 }
@@ -281,7 +281,7 @@ entry:focus,
 entry:disabled,
 .entry:disabled {
   border-color: @bg2;
-  background-color: @bg1;
+  background-color: @bg0_soft;
   color: @bg4;
 }
 
@@ -523,6 +523,70 @@ row:selected {
 
 row:disabled {
   color: @bg4;
+}
+
+/* tree view headers: hover feedback + pressed state */
+treeview.view header button:hover {
+  color: @fg0;
+}
+
+treeview.view header button:active {
+  color: @fg1;
+}
+
+/* expander arrows (tree expansion toggles) follow text colors */
+treeview.view expander {
+  color: @fg4;
+}
+
+treeview.view expander:hover {
+  color: @fg0;
+}
+
+/* row separators inside tree views */
+treeview.view separator {
+  min-height: 1px;
+  color: @bg2;
+}
+
+/* labels: dim variant for captions / secondary text */
+label.dim-label,
+.dim-label {
+  color: @fg4;
+}
+
+label:disabled {
+  color: @bg4;
+}
+
+label:backdrop {
+  color: @fg4;
+}
+
+/* symbolic icons inside labels and images */
+image:disabled {
+  color: @bg4;
+}
+
+/* viewport (scrolled window content holder) sits on the base surface */
+viewport {
+  background-color: @bg0;
+  color: @fg1;
+}
+
+/* scrolled windows + scrollbar junction corner */
+scrolledwindow {
+  background-color: @bg0;
+}
+
+scrolledwindow junction {
+  background-color: @bg2;
+}
+
+/* GtkPlug (X11 Xembed host) follows the window surface */
+plug {
+  background-color: @bg0;
+  color: @fg1;
 }
 
 /* ==========================================================================
@@ -784,10 +848,26 @@ spinbutton button:last-child {
 /* ==========================================================================
  * Frames / separators / paned
  * ========================================================================== */
+/* Labeled frames — clean outline card: 1px FRAME border, airy padding
+ * on BOTH axes (padding-y: 8px, padding-x: 12px), content on base bg. */
+frame,
+.frame {
+  padding: 8px 12px;
+}
+
 frame > border,
 .frame {
-  border: 1px solid @bg2;
-  border-radius: 4px;
+  border: 1px solid @bg3;
+  border-radius: 6px;
+}
+
+/* caption on the border line: bold, quiet gray, breathing room */
+frame > label,
+frame > checkbutton,
+.frame > label {
+  color: @fg3;
+  font-weight: bold;
+  padding: 2px 8px;
 }
 
 frame.flat > border,

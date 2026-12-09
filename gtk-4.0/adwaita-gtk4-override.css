@@ -16,6 +16,7 @@
  * ========================================================================== */
 
 @define-color bg0 #282828;
+@define-color bg0_hard #1d2021;
 @define-color bg0_soft #32302f;
 @define-color bg1 #3c3836;
 @define-color bg2 #504945;
@@ -30,6 +31,14 @@
 @define-color gruv_yellow #fabd2f;
 @define-color gruv_aqua #8ec07c;
 @define-color gruv_red #fb4934;
+
+/* --- focus ring: solid yellow, galaxy TERTIARY ---------------- */
+* {
+  outline-style: solid;
+  outline-width: 2px;
+  outline-offset: -2px;
+  outline-color: @gruv_yellow;
+}
 
 /* --- windows, dialogs, popovers ------------------------------- */
 window,
@@ -77,13 +86,18 @@ button.destructive-action {
   color: @fg0;
 }
 
-/* --- entries -------------------------------------------------- */
+/* --- entries: sunken dark wells (bg0_hard on bg0) -------------- */
 entry,
 searchbar entry,
 passwordentry {
-  background-color: @bg0;
+  background-color: @bg0_hard;
   color: @fg1;
-  border: 1px solid @bg3;
+  border: 1px solid @bg2;
+  border-radius: 6px;
+}
+
+entry:focus {
+  border-color: @gruv_yellow;
 }
 
 /* --- list rows: orange selection, cream text ------------------- */
@@ -170,6 +184,47 @@ calendar > header > button:hover {
   color: @fg0;
   background-color: @gruv_orange;
   border-color: @gruv_orange;
+}
+
+/* --- labeled frames: clean outline, airy padding (x and y) ----- */
+frame {
+  padding: 8px 12px;
+  border: 1px solid @bg3;
+  border-radius: 6px;
+}
+
+frame > label {
+  color: @fg3;
+  font-weight: bold;
+  padding: 2px 8px;
+}
+
+frame.flat {
+  border-color: transparent;
+}
+
+/* --- labels & images ------------------------------------------- */
+label.dim-label,
+.dim-label {
+  color: @fg4;
+}
+
+label:disabled {
+  color: @bg4;
+}
+
+image:disabled {
+  color: @bg4;
+}
+
+/* --- viewports / scrolled windows ------------------------------ */
+viewport,
+scrolledwindow {
+  background-color: @bg0;
+}
+
+scrolledwindow junction {
+  background-color: @bg2;
 }
 
 /* --- tooltips ------------------------------------------------- */
