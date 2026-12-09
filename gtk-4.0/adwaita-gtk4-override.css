@@ -86,6 +86,13 @@ button.destructive-action {
   color: @fg0;
 }
 
+/* Let libadwaita dialog responses use their natural label width. */
+dialog .dialog-action-area > button,
+dialog .dialog-action-box button,
+window.messagedialog .response-area > button {
+  min-width: 0;
+}
+
 /* --- entries: sunken dark wells (bg0_hard on bg0) -------------- */
 entry,
 searchbar entry,

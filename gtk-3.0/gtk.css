@@ -223,6 +223,15 @@ button.destructive-action:disabled {
   color: @bg4;
 }
 
+/* Dialog actions should size to their labels, not to an inherited minimum. */
+dialog .dialog-action-area button,
+dialog .dialog-action-box button,
+messagedialog .dialog-action-area button,
+messagedialog .dialog-action-box button,
+messagedialog .response-area button {
+  min-width: 0;
+}
+
 /* window close/min/max buttons (GTK3 headerbars) */
 button.titlebutton {
   min-height: 22px;
