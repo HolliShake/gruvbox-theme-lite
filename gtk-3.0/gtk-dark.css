@@ -849,8 +849,7 @@ spinbutton button:last-child {
 /* ==========================================================================
  * Frames / separators / paned
  * ========================================================================== */
-/* Labeled frames — clean outline card: 1px FRAME border, airy padding
- * on BOTH axes (padding-y: 8px, padding-x: 12px), content on base bg. */
+/* Labeled frames — borderless, with airy padding on both axes. */
 frame,
 .frame {
   padding: 8px 12px;
@@ -858,8 +857,8 @@ frame,
 
 frame > border,
 .frame {
-  border: 1px solid @bg3;
-  border-radius: 6px;
+  border: none;
+  border-radius: 0;
 }
 
 /* caption on the border line: bold, quiet gray, breathing room */
