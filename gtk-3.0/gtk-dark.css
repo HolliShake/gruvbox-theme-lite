@@ -212,18 +212,15 @@ rubberband,
 /* ==========================================================================
  * 5. Client-side decorations (CSD) and window frame
  * ========================================================================== */
-decoration {
-  border-radius: 0;
-  border: 1px solid @bg3;
-  box-shadow: 0 3px 9px 1px rgba(0, 0, 0, 0.4),
-              0 0 0 1px rgba(0, 0, 0, 0.3);
-  margin: 10px;
-}
-
+/* Your compositor already rounds, clips and shadows framed windows, so GTK
+ * must not draw its own CSD shadow, margin or border: they sit inside the
+ * compositor's clip and get cut at the corners (erased / smudged edges). */
+decoration,
 decoration:backdrop {
-  box-shadow: 0 3px 9px 1px rgba(0, 0, 0, 0.3),
-              0 0 0 1px rgba(0, 0, 0, 0.2);
-  border-color: @bg2;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  margin: 0;
 }
 
 .maximized decoration,
