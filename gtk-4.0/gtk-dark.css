@@ -1,0 +1,1955 @@
+/* ==========================================================================
+ * Gruvbox-Orange-Dark for GTK 3.20+ and GTK 4 / libadwaita
+ * Palette: https://github.com/morhetz/gruvbox (by Pavel Pertsev)
+ * Structure modelled on the Colloid-based catppuccin/gtk port:
+ *   palette -> named colors -> base -> CSD -> widgets -> utility classes
+ * The same stylesheet is installed for both gtk-3.0/ and gtk-4.0/.
+ * ========================================================================== */
+
+/* --------------------------------------------------------------------------
+ * 1. Gruvbox dark palette
+ * -------------------------------------------------------------------------- */
+@define-color bg0        #282828;
+@define-color bg0_hard   #1d2021;
+@define-color bg0_soft   #32302f;
+@define-color bg1        #3c3836;
+@define-color bg2        #504945;
+@define-color bg3        #665c54;
+@define-color bg4        #7c6f64;
+@define-color fg0        #fbf1c7;
+@define-color fg1        #ebdbb2;
+@define-color fg2        #d5c4a1;
+@define-color fg3        #bdae93;
+@define-color fg4        #a89984;
+@define-color ac_gray    #928374;
+@define-color ac_red     #fb4934;
+@define-color ac_green   #b8bb26;
+@define-color ac_yellow  #fabd2f;
+@define-color ac_blue    #83a598;
+@define-color ac_purple  #d3869b;
+@define-color ac_aqua    #8ec07c;
+@define-color ac_orange  #fe8019;
+@define-color ac_orange_l #ff9a3d;
+
+/* --------------------------------------------------------------------------
+ * 2. Named colors looked up by GTK3 apps / shell extensions
+ * -------------------------------------------------------------------------- */
+@define-color theme_bg_color               @bg1;
+@define-color theme_fg_color               @fg1;
+@define-color theme_base_color             @bg0;
+@define-color theme_text_color             @fg1;
+@define-color theme_selected_bg_color      @ac_orange;
+@define-color theme_selected_fg_color      @bg0_hard;
+@define-color theme_unfocused_bg_color     @bg1;
+@define-color theme_unfocused_fg_color     @fg4;
+@define-color theme_unfocused_base_color   @bg0;
+@define-color theme_unfocused_text_color   @fg4;
+@define-color theme_unfocused_selected_bg_color @bg3;
+@define-color theme_unfocused_selected_fg_color @fg1;
+@define-color insensitive_bg_color         @bg1;
+@define-color insensitive_fg_color         @bg4;
+@define-color insensitive_base_color       @bg1;
+@define-color borders                      @bg3;
+@define-color unfocused_borders            @bg2;
+@define-color warning_color                @ac_yellow;
+@define-color error_color                  @ac_red;
+@define-color success_color                @ac_aqua;
+@define-color link_color                   @ac_aqua;
+@define-color link_visited_color           @ac_purple;
+@define-color content_view_bg              @bg0;
+@define-color theme_color                  @fg1;
+
+/* --------------------------------------------------------------------------
+ * 3. libadwaita named colors (GTK4 apps built on libadwaita read these)
+ * -------------------------------------------------------------------------- */
+@define-color accent_color                 @ac_orange;
+@define-color accent_bg_color              @ac_orange;
+@define-color accent_fg_color              @bg0_hard;
+@define-color destructive_color            @ac_red;
+@define-color destructive_bg_color         @ac_red;
+@define-color destructive_fg_color         @fg0;
+@define-color success_bg_color             @ac_aqua;
+@define-color success_fg_color             @bg0_hard;
+@define-color warning_bg_color             @ac_yellow;
+@define-color warning_fg_color             @bg0_hard;
+@define-color error_bg_color               @ac_red;
+@define-color error_fg_color               @fg0;
+@define-color window_bg_color              @bg0;
+@define-color window_fg_color              @fg1;
+@define-color view_bg_color                @bg0;
+@define-color view_fg_color                @fg1;
+@define-color headerbar_bg_color           @bg0_soft;
+@define-color headerbar_fg_color           @fg1;
+@define-color headerbar_border_color       @bg2;
+@define-color headerbar_backdrop_color     @bg0;
+@define-color headerbar_shade_color        rgba(0, 0, 0, 0.36);
+@define-color card_bg_color                @bg1;
+@define-color card_fg_color                @fg1;
+@define-color card_shade_color             rgba(0, 0, 0, 0.36);
+@define-color dialog_bg_color              @bg0;
+@define-color dialog_fg_color              @fg1;
+@define-color popover_bg_color             @bg0_soft;
+@define-color popover_fg_color             @fg1;
+@define-color popover_shade_color          rgba(0, 0, 0, 0.36);
+@define-color sidebar_bg_color             @bg0;
+@define-color sidebar_fg_color             @fg1;
+@define-color sidebar_backdrop_color       @bg0;
+@define-color sidebar_shade_color          rgba(0, 0, 0, 0.36);
+@define-color secondary_sidebar_bg_color   @bg0_soft;
+@define-color secondary_sidebar_fg_color   @fg1;
+@define-color secondary_sidebar_backdrop_color @bg0;
+@define-color secondary_sidebar_shade_color rgba(0, 0, 0, 0.36);
+@define-color thumbnail_bg_color           @bg1;
+@define-color thumbnail_fg_color           @fg1;
+@define-color shade_color                  rgba(0, 0, 0, 0.36);
+@define-color scrollbar_outline_color      @bg0_hard;
+
+/* ==========================================================================
+ * 4. Base
+ * ========================================================================== */
+* {
+  outline-style: solid;
+  outline-width: 2px;
+  outline-offset: -3px;
+  outline-color: alpha(@ac_yellow, 0.6);
+  -gtk-outline-radius: 6px;
+  -gtk-secondary-caret-color: @ac_orange;
+}
+
+window,
+.background {
+  color: @fg1;
+  background-color: @bg0;
+}
+
+window:backdrop,
+.background:backdrop {
+  color: @fg4;
+  background-color: @bg0;
+}
+
+/* text selection inside entries, text views and labels */
+selection,
+*:selected {
+  background-color: @ac_orange;
+  color: @bg0_hard;
+}
+
+selection:backdrop,
+*:selected:backdrop {
+  background-color: @bg3;
+  color: @fg1;
+}
+
+/* links */
+*:link,
+.link {
+  color: @ac_aqua;
+}
+
+*:visited {
+  color: @ac_purple;
+}
+
+*:link:hover,
+.link:hover {
+  color: @fg0;
+}
+
+/* tooltips */
+tooltip,
+tooltip.background {
+  background-color: alpha(@bg0_hard, 0.95);
+  border: 1px solid @bg4;
+  border-radius: 6px;
+  color: @fg1;
+  padding: 4px;
+}
+
+tooltip > box {
+  padding: 2px 4px;
+}
+
+tooltip label {
+  color: @fg1;
+}
+
+/* on-screen-display / floating bars */
+.osd {
+  background-color: alpha(@bg0_hard, 0.85);
+  color: @fg1;
+  border-radius: 8px;
+  border: 1px solid @bg3;
+}
+
+.osd button {
+  background-color: alpha(@bg0_hard, 0.7);
+  border-color: @bg3;
+  color: @fg1;
+}
+
+.osd button:hover {
+  background-color: @bg2;
+}
+
+.app-notification {
+  background-color: @bg0;
+  border: 1px solid @bg3;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+/* rubberband selection */
+rubberband,
+.rubberband {
+  border: 1px solid @ac_orange;
+  background-color: alpha(@ac_orange, 0.18);
+}
+
+/* drag and drop highlight */
+*:drop(active) {
+  box-shadow: inset 0 0 0 2px @ac_orange;
+}
+
+/* ==========================================================================
+ * 5. Client-side decorations (CSD) and window frame
+ * ========================================================================== */
+decoration {
+  border-radius: 12px 12px 0 0;
+  border: 1px solid @bg3;
+  box-shadow: 0 3px 9px 1px rgba(0, 0, 0, 0.4),
+              0 0 0 1px rgba(0, 0, 0, 0.3);
+  margin: 10px;
+}
+
+decoration:backdrop {
+  box-shadow: 0 3px 9px 1px rgba(0, 0, 0, 0.3),
+              0 0 0 1px rgba(0, 0, 0, 0.2);
+  border-color: @bg2;
+}
+
+.maximized decoration,
+.fullscreen decoration,
+.tiled decoration,
+.tiled-top decoration,
+.tiled-bottom decoration,
+.tiled-left decoration,
+.tiled-right decoration {
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+}
+
+.popup decoration {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  border-radius: 8px;
+}
+
+.ssd decoration {
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+}
+
+.solid-csd decoration {
+  border-radius: 0;
+  margin: 0;
+  box-shadow: none;
+  border: 1px solid @bg3;
+}
+
+/* dialogs (GTK3/4) */
+dialog,
+messagedialog,
+.window-frame {
+  color: @fg1;
+  background-color: @bg0;
+}
+
+messagedialog .message-area label.title,
+messagedialog .titlebar label.title {
+  font-weight: bold;
+}
+
+messagedialog.csd .dialog-action-area,
+messagedialog .response-area {
+  padding: 8px;
+}
+
+/* ==========================================================================
+ * 6. Buttons
+ * ========================================================================== */
+button,
+.button {
+  min-height: 24px;
+  min-width: 16px;
+  padding: 4px 10px;
+  border: 1px solid @bg3;
+  border-radius: 8px;
+  background-color: @bg2;
+  color: @fg1;
+  box-shadow: none;
+  text-shadow: none;
+  -gtk-icon-shadow: none;
+}
+
+button:hover {
+  border-color: @bg4;
+  background-color: @bg3;
+  color: @fg0;
+}
+
+button:active,
+button:checked {
+  border-color: @ac_orange;
+  background-color: @ac_orange;
+  color: @bg0_hard;
+}
+
+button:focus {
+  border-color: @ac_orange;
+}
+
+button:backdrop {
+  background-color: @bg1;
+  border-color: @bg2;
+  color: @fg4;
+}
+
+button:disabled {
+  border-color: @bg2;
+  background-color: @bg1;
+  color: @bg4;
+}
+
+button:checked:disabled {
+  background-color: @bg2;
+  color: @bg4;
+}
+
+button.flat,
+.button.flat,
+button.text-button.flat {
+  border-color: transparent;
+  background-color: transparent;
+  color: @fg1;
+}
+
+button.flat:hover {
+  background-color: alpha(@ac_orange, 0.13);
+  border-color: transparent;
+  color: @fg1;
+}
+
+button.flat:active,
+button.flat:checked {
+  background-color: alpha(@ac_orange, 0.28);
+  color: @fg0;
+}
+
+button.flat:disabled {
+  background-color: transparent;
+  color: @bg4;
+}
+
+button.image-button {
+  min-width: 24px;
+  padding: 4px 6px;
+}
+
+button.circular {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 9999px;
+}
+
+button.pill {
+  padding: 8px 24px;
+  border-radius: 9999px;
+}
+
+button.suggested-action {
+  background-color: @ac_orange;
+  border-color: @ac_orange;
+  color: @bg0_hard;
+}
+
+button.suggested-action:hover {
+  background-color: @ac_orange_l;
+  border-color: @ac_orange_l;
+  color: @bg0_hard;
+}
+
+button.suggested-action:active,
+button.suggested-action:checked {
+  background-color: @ac_yellow;
+  border-color: @ac_yellow;
+  color: @bg0_hard;
+}
+
+button.suggested-action:disabled {
+  background-color: @bg1;
+  border-color: @bg2;
+  color: @bg4;
+}
+
+button.destructive-action {
+  background-color: @ac_red;
+  border-color: @ac_red;
+  color: @fg0;
+}
+
+button.destructive-action:hover {
+  background-color: @ac_orange;
+  border-color: @ac_orange;
+  color: @bg0_hard;
+}
+
+button.destructive-action:active,
+button.destructive-action:checked {
+  background-color: @ac_yellow;
+  border-color: @ac_yellow;
+  color: @bg0_hard;
+}
+
+button.destructive-action:disabled {
+  background-color: @bg1;
+  border-color: @bg2;
+  color: @bg4;
+}
+
+/* linked / segmented buttons */
+.linked:not(.vertical) > button:not(:first-child):not(:last-child),
+.linked:not(.vertical) > button:not(:only-child):not(:first-child):not(:last-child) {
+  border-radius: 0;
+  border-left-width: 0;
+}
+
+.linked:not(.vertical) > button:first-child:not(:only-child) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.linked:not(.vertical) > button:last-child:not(:only-child) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-left-width: 0;
+}
+
+.linked.vertical > button:not(:first-child):not(:last-child) {
+  border-radius: 0;
+  border-top-width: 0;
+}
+
+.linked.vertical > button:first-child:not(:only-child) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.linked.vertical > button:last-child:not(:only-child) {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-top-width: 0;
+}
+
+/* menu buttons / toggle buttons with arrows */
+menubutton > button,
+menubutton.flat > button {
+  min-width: 16px;
+}
+
+menubutton arrow {
+  color: @fg4;
+}
+
+/* Dialog actions should size to their labels, not to an inherited minimum. */
+dialog .dialog-action-area button,
+dialog .dialog-action-box button,
+messagedialog .dialog-action-area button,
+messagedialog .dialog-action-box button,
+messagedialog .response-area button {
+  min-width: 0;
+}
+
+/* window close/min/max buttons (GTK3 headerbars) */
+button.titlebutton {
+  min-height: 22px;
+  min-width: 22px;
+  padding: 2px;
+  border-radius: 11px;
+  border-color: transparent;
+  background-color: transparent;
+  color: @fg1;
+}
+
+button.titlebutton:hover {
+  background-color: @bg3;
+  color: @fg0;
+}
+
+button.titlebutton:active {
+  background-color: @bg4;
+  color: @fg0;
+}
+
+button.titlebutton.close:hover {
+  background-color: @ac_red;
+  color: @fg0;
+}
+
+button.titlebutton:backdrop {
+  color: @fg4;
+  background-color: transparent;
+}
+
+/* GTK4 window controls */
+windowcontrols button {
+  min-height: 22px;
+  min-width: 22px;
+  padding: 2px;
+  border-radius: 11px;
+  border-color: transparent;
+  background-color: transparent;
+}
+
+windowcontrols button:hover {
+  background-color: @bg3;
+}
+
+windowcontrols button.close:hover {
+  background-color: @ac_red;
+  color: @fg0;
+}
+
+/* ==========================================================================
+ * 7. Entries
+ * ========================================================================== */
+entry,
+.entry,
+searchentry,
+passwordentry {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid @bg2;
+  border-radius: 6px;
+  background-color: @bg0_hard;
+  color: @fg1;
+  caret-color: @ac_yellow;
+  box-shadow: none;
+}
+
+entry:hover,
+.entry:hover {
+  border-color: @bg4;
+}
+
+entry:focus,
+.entry:focus,
+entry:focus-within {
+  border-color: @ac_yellow;
+}
+
+entry:backdrop {
+  background-color: @bg0;
+  border-color: @bg2;
+  color: @fg4;
+}
+
+entry:disabled,
+.entry:disabled {
+  border-color: @bg2;
+  background-color: @bg0_soft;
+  color: @bg4;
+}
+
+entry.error,
+entry.error:focus {
+  border-color: @ac_red;
+  color: @ac_red;
+}
+
+entry.warning,
+entry.warning:focus {
+  border-color: @ac_yellow;
+  color: @ac_yellow;
+}
+
+entry.success {
+  border-color: @ac_aqua;
+}
+
+entry selection {
+  background-color: @ac_orange;
+  color: @bg0_hard;
+}
+
+entry image {
+  color: @fg4;
+}
+
+entry image:hover {
+  color: @fg0;
+}
+
+entry image.left {
+  margin-right: 6px;
+}
+
+entry image.right {
+  margin-left: 6px;
+}
+
+entry placeholder,
+entry text placeholder,
+text placeholder {
+  color: @bg4;
+}
+
+/* progress shown inside entries (e.g. loading) */
+entry progress {
+  border-radius: 0 0 3px 3px;
+  background-color: @ac_orange;
+}
+
+/* ==========================================================================
+ * 8. Headerbar / toolbar / actionbar / searchbar / pathbar
+ * ========================================================================== */
+headerbar,
+.titlebar {
+  min-height: 44px;
+  padding: 4px 10px;
+  background-color: @bg0_soft;
+  border-bottom: 1px solid @bg2;
+  border-radius: 0;
+  box-shadow: none;
+  color: @fg1;
+}
+
+headerbar:backdrop,
+.titlebar:backdrop {
+  color: @fg4;
+  background-color: @bg0;
+}
+
+headerbar .title,
+.titlebar .title {
+  font-weight: bold;
+  color: @fg1;
+}
+
+headerbar .subtitle,
+.titlebar .subtitle {
+  font-size: smaller;
+  color: @fg4;
+}
+
+/* Header bar children fill the bar's full content height by default, which
+ * stretches the buttons of dialog/file-chooser header bars. The 5px margins
+ * keep them at their natural height inside the 44px content area. */
+headerbar button:not(.titlebutton),
+.titlebar button:not(.titlebutton) {
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+headerbar button:not(.suggested-action):not(.destructive-action) {
+  background-color: @bg2;
+  border-color: @bg3;
+}
+
+headerbar button:not(.suggested-action):not(.destructive-action):hover {
+  background-color: @bg3;
+}
+
+headerbar button.flat:not(.suggested-action):not(.destructive-action) {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+headerbar entry,
+headerbar searchentry {
+  margin-top: 4px;
+  margin-bottom: 4px;
+}
+
+headerbar switch {
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+headerbar separator {
+  background-color: @bg2;
+}
+
+headerbar viewswitcher button,
+headerbar stackswitcher button {
+  min-height: 24px;
+}
+
+toolbar,
+.toolbar {
+  padding: 4px;
+  background-color: @bg1;
+  border-bottom: 1px solid @bg2;
+}
+
+toolbar button {
+  padding: 4px 8px;
+}
+
+.primary-toolbar,
+.inline-toolbar {
+  background-color: @bg1;
+  border-color: @bg2;
+}
+
+actionbar {
+  background-color: @bg1;
+  border-top: 1px solid @bg2;
+  padding: 4px;
+}
+
+actionbar > revealer > box {
+  padding: 4px;
+}
+
+searchbar {
+  background-color: @bg1;
+  border-bottom: 1px solid @bg2;
+  padding: 4px;
+}
+
+statusbar {
+  padding: 4px 8px;
+  color: @fg4;
+  background-color: @bg0_soft;
+}
+
+/* file chooser / nautilus path bars */
+.path-bar button,
+pathbar button {
+  padding: 3px 8px;
+}
+
+.path-bar button:checked,
+pathbar button:checked {
+  background-color: @ac_orange;
+  color: @bg0_hard;
+}
+
+filechooser .path-bar,
+filechooser pathbar {
+  margin: 2px;
+}
+
+placesview .server-list-button > image {
+  color: @fg4;
+}
+
+/* ==========================================================================
+ * 9. Menus, popovers, model buttons
+ * ========================================================================== */
+menubar {
+  background-color: @bg0_soft;
+  color: @fg1;
+  border-bottom: 1px solid @bg2;
+}
+
+menubar > menuitem {
+  padding: 4px 10px;
+  color: @fg1;
+}
+
+menubar > menuitem:hover {
+  background-color: @bg0;
+}
+
+menu,
+.menu,
+.context-menu {
+  background-color: @bg0_soft;
+  border: 1px solid @bg3;
+  border-radius: 8px;
+  padding: 4px 0;
+}
+
+menu menuitem,
+.menu menuitem,
+.context-menu menuitem {
+  min-height: 22px;
+  padding: 5px 14px;
+  color: @fg1;
+}
+
+menu menuitem:hover,
+.menu menuitem:hover,
+.context-menu menuitem:hover {
+  background-color: alpha(@bg2, 0.85);
+  color: @fg1;
+}
+
+menu menuitem:disabled,
+.menu menuitem:disabled,
+.context-menu menuitem:disabled {
+  color: @bg4;
+}
+
+menu menuitem arrow,
+menu menuitem check,
+menu menuitem radio {
+  color: @fg4;
+  min-width: 16px;
+  min-height: 16px;
+}
+
+menu separator,
+.menu separator {
+  margin: 4px 0;
+  background-color: @bg2;
+}
+
+popover.background {
+  background-color: @bg0_soft;
+  border: 1px solid @bg3;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+popover.background > stack,
+popover.background > box,
+popover.background > contents {
+  color: @fg1;
+}
+
+popover.background > contents {
+  background-color: @bg0_soft;
+  border-radius: 10px;
+  padding: 4px;
+}
+
+popover.menu modelbutton {
+  min-height: 28px;
+  padding: 4px 10px;
+}
+
+popover separator {
+  margin: 4px 0;
+  background-color: @bg2;
+}
+
+modelbutton,
+.modelbutton {
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  color: @fg1;
+}
+
+modelbutton:hover,
+.modelbutton:hover {
+  background-color: alpha(@bg2, 0.85);
+}
+
+modelbutton:active {
+  background-color: @bg3;
+}
+
+modelbutton:disabled {
+  color: @bg4;
+}
+
+modelbutton check,
+modelbutton radio {
+  margin-right: 6px;
+}
+
+/* ==========================================================================
+ * 10. Notebook / stack switchers / view switchers
+ * ========================================================================== */
+notebook {
+  background-color: @bg0;
+}
+
+notebook > header {
+  background-color: @bg1;
+  padding: 2px;
+}
+
+notebook > header > tabs > tab {
+  padding: 4px 16px;
+  background-color: transparent;
+  color: @fg4;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  margin: 2px;
+}
+
+notebook > header > tabs > tab:hover {
+  color: @fg1;
+  background-color: @bg2;
+}
+
+notebook > header > tabs > tab:checked {
+  color: @fg1;
+  background-color: @bg0;
+  border-color: @bg3;
+}
+
+notebook > header > tabs > tab:backdrop {
+  color: @bg4;
+}
+
+notebook > header > tabs > tab button.flat {
+  padding: 0;
+  min-height: 16px;
+  min-width: 16px;
+}
+
+notebook > header.top {
+  border-bottom: 1px solid @bg2;
+}
+
+notebook > header.bottom {
+  border-top: 1px solid @bg2;
+}
+
+notebook > header.left {
+  border-right: 1px solid @bg2;
+}
+
+notebook > header.right {
+  border-left: 1px solid @bg2;
+}
+
+notebook > stack,
+notebook > stack > * {
+  background-color: @bg0;
+}
+
+stackswitcher button.text-button {
+  min-width: 80px;
+}
+
+stackswitcher button:checked,
+viewswitcher button:checked {
+  background-color: @ac_orange;
+  color: @bg0_hard;
+}
+
+/* ==========================================================================
+ * 11. Scrollbars
+ * ========================================================================== */
+scrollbar {
+  background-color: transparent;
+  border: none;
+}
+
+scrollbar trough {
+  background-color: transparent;
+  border: none;
+}
+
+scrollbar slider {
+  min-width: 8px;
+  min-height: 32px;
+  margin: 2px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background-clip: padding-box;
+  background-color: @bg4;
+}
+
+scrollbar slider:hover {
+  background-color: @fg4;
+}
+
+scrollbar slider:active {
+  background-color: @ac_yellow;
+}
+
+scrollbar slider:disabled {
+  background-color: @bg2;
+}
+
+scrollbar.horizontal slider {
+  min-height: 8px;
+  min-width: 32px;
+}
+
+scrollbar.vertical slider {
+  min-width: 8px;
+  min-height: 32px;
+}
+
+scrollbar.overlay-indicator:not(.hovering) slider {
+  min-width: 4px;
+  min-height: 4px;
+}
+
+scrollbar.overlay-indicator.hovering trough {
+  background-color: alpha(@bg0_hard, 0.4);
+}
+
+scrollbar button {
+  min-width: 12px;
+  min-height: 12px;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  color: @fg4;
+}
+
+/* overshoot / undershoot indicators */
+undershoot.top,
+undershoot.bottom,
+undershoot.left,
+undershoot.right,
+overshoot.top,
+overshoot.bottom,
+overshoot.left,
+overshoot.right {
+  background-image: none;
+  background-color: transparent;
+}
+
+/* ==========================================================================
+ * 12. Views: text, tree, list, icon, column
+ * ========================================================================== */
+.view,
+textview,
+textview text,
+iconview,
+listview,
+columnview,
+gridview,
+treeview.view {
+  background-color: @bg0;
+  color: @fg1;
+}
+
+.view:backdrop,
+textview text:backdrop,
+treeview.view:backdrop {
+  color: @fg4;
+}
+
+.view:disabled,
+textview text:disabled {
+  color: @bg4;
+  background-color: @bg1;
+}
+
+.view:selected,
+treeview.view:selected,
+iconview:selected,
+listview > row:selected,
+gridview > child:selected,
+columnview > listview > row:selected {
+  background-color: @ac_orange;
+  color: @bg0_hard;
+}
+
+.view:selected:backdrop,
+treeview.view:selected:backdrop,
+iconview:selected:backdrop {
+  background-color: @bg3;
+  color: @fg1;
+}
+
+textview border {
+  background-color: @bg1;
+}
+
+treeview.view {
+  border-color: @bg2;
+}
+
+treeview.view.separator {
+  min-height: 1px;
+  color: @bg2;
+}
+
+treeview.view header button {
+  background-color: @bg1;
+  color: @fg4;
+  border: none;
+  border-bottom: 1px solid @bg2;
+  border-radius: 0;
+}
+
+treeview.view header button:hover {
+  color: @fg0;
+}
+
+treeview.view header button:active {
+  color: @fg1;
+}
+
+treeview.view expander {
+  color: @fg4;
+}
+
+treeview.view expander:hover {
+  color: @fg0;
+}
+
+treeview.view expander:selected {
+  color: @bg0_hard;
+}
+
+treeview.view separator {
+  min-height: 1px;
+  color: @bg2;
+}
+
+treeview.view:drop(active) {
+  border-color: @ac_orange;
+  box-shadow: inset 0 0 0 1px @ac_orange;
+}
+
+columnview > header > button {
+  background-color: @bg1;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid @bg2;
+  color: @fg4;
+}
+
+columnview > header > button:hover {
+  color: @fg0;
+}
+
+/* list boxes (rows) */
+list,
+list.view {
+  background-color: @bg0;
+}
+
+row {
+  padding: 4px;
+}
+
+row:hover {
+  background-color: @bg1;
+}
+
+row:selected {
+  background-color: @ac_orange;
+  color: @bg0_hard;
+}
+
+row:selected:backdrop {
+  background-color: @bg3;
+  color: @fg1;
+}
+
+row:disabled {
+  color: @bg4;
+}
+
+row.activatable:hover {
+  background-color: @bg1;
+}
+
+row.activatable:active {
+  background-color: @bg2;
+}
+
+row .subtitle {
+  color: @fg4;
+}
+
+/* cards and boxed lists (libadwaita style) */
+.card {
+  background-color: @bg1;
+  color: @fg1;
+  border: 1px solid @bg2;
+  border-radius: 12px;
+}
+
+.boxed-list,
+list.boxed-list {
+  background-color: @bg1;
+  border: 1px solid @bg2;
+  border-radius: 12px;
+}
+
+.boxed-list > row,
+list.boxed-list > row {
+  padding: 8px 12px;
+  border-top: 1px solid @bg2;
+}
+
+.boxed-list > row:first-child,
+list.boxed-list > row:first-child {
+  border-top-width: 0;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+.boxed-list > row:last-child,
+list.boxed-list > row:last-child {
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.navigation-sidebar,
+list.navigation-sidebar {
+  background-color: transparent;
+  padding: 4px 0;
+}
+
+.navigation-sidebar > row {
+  margin: 2px 6px;
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.navigation-sidebar > row:hover {
+  background-color: @bg1;
+}
+
+.navigation-sidebar > row:selected {
+  background-color: @ac_orange;
+  color: @bg0_hard;
+}
+
+/* labels: typography helpers and dim variants */
+label.dim-label,
+.dim-label {
+  color: @fg4;
+}
+
+label:disabled {
+  color: @bg4;
+}
+
+label:backdrop {
+  color: @fg4;
+}
+
+label selection {
+  background-color: @ac_orange;
+  color: @bg0_hard;
+}
+
+.title-1 { font-size: 20pt; font-weight: 800; }
+.title-2 { font-size: 15pt; font-weight: 800; }
+.title-3 { font-size: 15pt; font-weight: 700; }
+.title-4 { font-size: 13pt; font-weight: 700; }
+.heading { font-weight: 700; }
+.large-title { font-size: 24pt; font-weight: 300; }
+.caption-heading { font-size: smaller; font-weight: 700; }
+.caption { font-size: smaller; }
+.monospace { font-family: monospace; }
+.numeric { font-feature-settings: "tnum"; }
+
+/* symbolic icons inside labels and images */
+image:disabled {
+  color: @bg4;
+}
+
+image:backdrop {
+  color: @fg4;
+}
+
+/* viewport (scrolled window content holder) sits on the base surface */
+viewport {
+  background-color: @bg0;
+  color: @fg1;
+}
+
+/* scrolled windows + scrollbar junction corner */
+scrolledwindow {
+  background-color: @bg0;
+}
+
+scrolledwindow junction {
+  background-color: @bg2;
+}
+
+scrolledwindow undershoot,
+scrolledwindow overshoot {
+  background-color: transparent;
+}
+
+/* GtkPlug (X11 Xembed host) follows the window surface */
+plug {
+  background-color: @bg0;
+  color: @fg1;
+}
+
+/* ==========================================================================
+ * 13. Check and radio buttons
+ * ========================================================================== */
+checkbutton {
+  color: @fg1;
+}
+
+checkbutton label {
+  padding-left: 6px;
+}
+
+checkbutton check,
+radiobutton radio,
+check,
+radio {
+  min-width: 16px;
+  min-height: 16px;
+  margin-right: 5px;
+  border: 1px solid @bg4;
+  background-color: @bg0;
+  color: @fg1;
+  box-shadow: none;
+}
+
+checkbutton check,
+check {
+  border-radius: 4px;
+}
+
+radiobutton radio,
+radio {
+  border-radius: 9999px;
+}
+
+checkbutton check:hover,
+radiobutton radio:hover,
+check:hover,
+radio:hover {
+  border-color: @fg3;
+  color: @fg0;
+}
+
+checkbutton check:checked,
+check:checked {
+  -gtk-icon-source: -gtk-icontheme("object-select-symbolic");
+  color: @bg0_hard;
+  background-color: @ac_aqua;
+  border-color: @ac_aqua;
+}
+
+radiobutton radio:checked,
+radio:checked {
+  -gtk-icon-source: -gtk-icontheme("radio-checked-symbolic");
+  color: @bg0_hard;
+  background-color: @ac_aqua;
+  border-color: @ac_aqua;
+}
+
+checkbutton check:indeterminate,
+check:indeterminate {
+  -gtk-icon-source: -gtk-icontheme("list-remove-symbolic");
+  color: @bg0_hard;
+  background-color: @ac_aqua;
+  border-color: @ac_aqua;
+}
+
+radiobutton radio:indeterminate,
+radio:indeterminate {
+  -gtk-icon-source: -gtk-icontheme("radio-mixed-symbolic");
+  color: @bg0_hard;
+  background-color: @ac_aqua;
+  border-color: @ac_aqua;
+}
+
+checkbutton check:disabled,
+radiobutton radio:disabled,
+check:disabled,
+radio:disabled {
+  background-color: @bg1;
+  border-color: @bg2;
+  color: @bg4;
+}
+
+checkbutton:disabled label,
+radiobutton:disabled label {
+  color: @bg4;
+}
+
+/* checks and radios inside lists and menus follow the surface */
+row check,
+row radio,
+treeview.view check,
+treeview.view radio {
+  margin-right: 0;
+}
+
+/* ==========================================================================
+ * 14. Switches
+ * ========================================================================== */
+switch {
+  min-width: 44px;
+  min-height: 24px;
+  border: 1px solid @bg3;
+  border-radius: 12px;
+  background-color: @bg2;
+  color: rgba(0, 0, 0, 0); /* hide GTK3's ON/OFF label gadget */
+  box-shadow: none;
+}
+
+switch:hover {
+  border-color: @bg4;
+}
+
+switch:checked {
+  background-color: @ac_aqua;
+  border-color: @ac_aqua;
+}
+
+switch:disabled {
+  background-color: @bg1;
+  border-color: @bg2;
+}
+
+switch slider {
+  min-width: 18px;
+  min-height: 18px;
+  margin: 1px;
+  border: none;
+  border-radius: 9px;
+  background-color: @fg4;
+  box-shadow: none;
+}
+
+switch:checked slider {
+  background-color: @bg0;
+}
+
+switch:disabled slider {
+  background-color: @bg4;
+}
+
+/* ==========================================================================
+ * 15. Progress / level bars / spinner
+ * ========================================================================== */
+progressbar {
+  color: @fg4;
+  font-size: smaller;
+}
+
+progressbar trough {
+  min-height: 6px;
+  min-width: 80px;
+  background-color: @bg2;
+  border: none;
+  border-radius: 3px;
+}
+
+progressbar progress {
+  min-height: 6px;
+  background-color: @ac_orange;
+  border: none;
+  border-radius: 3px;
+}
+
+progressbar.vertical trough {
+  min-width: 6px;
+  min-height: 80px;
+}
+
+progressbar.vertical progress {
+  min-width: 6px;
+}
+
+progressbar progress:disabled {
+  background-color: @bg4;
+}
+
+progressbar.osd trough {
+  background-color: alpha(@bg0_hard, 0.5);
+}
+
+levelbar block {
+  min-height: 5px;
+  min-width: 36px;
+  border-radius: 2px;
+}
+
+levelbar block.filled {
+  background-color: @ac_orange;
+}
+
+levelbar block.filled.low {
+  background-color: @ac_red;
+}
+
+levelbar block.filled.high {
+  background-color: @ac_aqua;
+}
+
+levelbar block.filled.full {
+  background-color: @ac_aqua;
+}
+
+levelbar block.empty {
+  background-color: @bg2;
+}
+
+levelbar trough {
+  background-color: transparent;
+}
+
+spinner {
+  color: @ac_orange;
+}
+
+/* ==========================================================================
+ * 16. Scales (sliders)
+ * ========================================================================== */
+scale {
+  padding: 4px;
+}
+
+scale trough {
+  min-height: 4px;
+  min-width: 4px;
+  background-color: @bg2;
+  border: none;
+  border-radius: 2px;
+}
+
+scale highlight,
+scale fill {
+  background-color: @ac_orange;
+  border-radius: 2px;
+}
+
+scale marks,
+scale value {
+  color: @fg4;
+}
+
+scale indicator {
+  background-color: @bg4;
+  min-width: 1px;
+  min-height: 4px;
+}
+
+scale slider {
+  min-width: 14px;
+  min-height: 14px;
+  margin: -7px;
+  background-color: @bg2;
+  border: 1px solid @fg4;
+  border-radius: 7px;
+  color: @fg1;
+  box-shadow: none;
+}
+
+scale slider:hover {
+  background-color: @fg1;
+  border-color: @ac_orange;
+}
+
+scale slider:active {
+  background-color: @ac_orange;
+  border-color: @fg0;
+}
+
+scale:disabled trough,
+scale:disabled highlight,
+scale:disabled fill,
+scale:disabled slider {
+  background-color: @bg2;
+  border-color: @bg3;
+}
+
+scale.horizontal slider {
+  margin: -7px 0;
+}
+
+scale.vertical slider {
+  margin: 0 -7px;
+}
+
+/* ==========================================================================
+ * 17. Combobox / dropdown / spinbutton / expander
+ * ========================================================================== */
+combobox {
+  color: @fg1;
+}
+
+combobox arrow {
+  color: @fg4;
+  min-height: 16px;
+  min-width: 16px;
+}
+
+combobox arrow:hover {
+  color: @fg0;
+}
+
+combobox button.combo {
+  padding: 4px 8px;
+}
+
+dropdown > button {
+  background-color: @bg0;
+  border-color: @bg3;
+}
+
+dropdown > button:hover {
+  border-color: @bg4;
+}
+
+dropdown popover.background {
+  padding: 0;
+}
+
+dropdown popover listview > row,
+dropdown popover list > row {
+  padding: 6px 10px;
+}
+
+spinbutton {
+  padding: 0;
+}
+
+spinbutton entry {
+  min-height: 26px;
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+spinbutton button {
+  background-color: @bg2;
+  border: 1px solid @bg3;
+  border-radius: 0;
+  color: @fg1;
+}
+
+spinbutton button:hover {
+  color: @fg0;
+  background-color: @bg3;
+}
+
+spinbutton button:last-child {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+expander arrow,
+expander title arrow {
+  color: @fg4;
+  min-width: 16px;
+  min-height: 16px;
+}
+
+expander arrow:hover,
+expander title arrow:hover {
+  color: @fg0;
+}
+
+/* ==========================================================================
+ * 18. Frames / separators / paned
+ * ========================================================================== */
+/* Labeled frames: borderless, with airy padding on both axes. */
+frame,
+.frame {
+  padding: 8px 12px;
+}
+
+frame > border,
+.frame {
+  border: none;
+  border-radius: 0;
+}
+
+/* caption on the border line: bold, quiet gray, breathing room */
+frame > label,
+frame > checkbutton,
+.frame > label {
+  color: @fg3;
+  font-weight: bold;
+  padding: 2px 8px;
+}
+
+frame.flat > border,
+.frame.flat {
+  border-color: transparent;
+}
+
+separator {
+  min-width: 1px;
+  min-height: 1px;
+  background-color: @bg2;
+}
+
+separator.spacer {
+  background-color: transparent;
+}
+
+paned > separator {
+  min-width: 1px;
+  min-height: 1px;
+  background-color: @bg2;
+}
+
+paned > separator:hover,
+paned > separator:active {
+  background-color: @ac_orange;
+}
+
+paned.horizontal > separator {
+  min-width: 1px;
+}
+
+paned.vertical > separator {
+  min-height: 1px;
+}
+
+paned > separator.wide {
+  min-width: 5px;
+  min-height: 5px;
+  background-color: @bg1;
+}
+
+/* ==========================================================================
+ * 19. Sidebar
+ * ========================================================================== */
+.sidebar,
+placessidebar {
+  background-color: @bg0;
+  color: @fg1;
+}
+
+.sidebar:backdrop,
+placessidebar:backdrop {
+  color: @fg4;
+}
+
+.sidebar row,
+placessidebar row {
+  padding: 4px;
+  border-radius: 8px;
+}
+
+placessidebar row {
+  margin: 1px 4px;
+}
+
+placessidebar row:hover {
+  background-color: @bg1;
+}
+
+placessidebar row:selected {
+  background-color: @ac_orange;
+  color: @bg0_hard;
+}
+
+placessidebar row:selected image,
+placessidebar row:selected label {
+  color: @bg0_hard;
+}
+
+placessidebar row.sidebar-placeholder-row {
+  background-color: @ac_orange;
+  min-height: 2px;
+}
+
+placessidebar .sidebar-icon {
+  color: @fg4;
+}
+
+placessidebar .sidebar-new-bookmark-row {
+  color: @ac_aqua;
+}
+
+stacksidebar row {
+  padding: 6px;
+}
+
+stacksidebar row:hover {
+  background-color: @bg1;
+}
+
+stacksidebar row:selected {
+  background-color: @bg2;
+  color: @fg0;
+}
+
+.sidebar-pane,
+.sidebar.pane {
+  background-color: @bg0_soft;
+}
+
+/* ==========================================================================
+ * 20. Info bars / banners (GTK3, GTK4, libadwaita)
+ * ========================================================================== */
+infobar {
+  border-width: 0 0 1px 0;
+  border-style: solid;
+  border-color: @bg3;
+}
+
+infobar.info,
+infobar.question {
+  background-color: @ac_orange;
+  color: @bg0_hard;
+}
+
+infobar.warning {
+  background-color: @ac_yellow;
+  color: @bg0_hard;
+}
+
+infobar.error {
+  background-color: @ac_red;
+  color: @fg0;
+}
+
+infobar button {
+  background-color: alpha(@bg0_hard, 0.25);
+  border-color: alpha(@bg0_hard, 0.35);
+  color: inherit;
+}
+
+infobar button:hover {
+  background-color: alpha(@bg0_hard, 0.4);
+}
+
+banner > revealer > widget {
+  background-color: @ac_orange;
+  color: @bg0_hard;
+}
+
+/* ==========================================================================
+ * 21. Calendar
+ * ========================================================================== */
+calendar {
+  background-color: @bg0;
+  border: 1px solid @bg2;
+  color: @fg1;
+  padding: 2px;
+}
+
+calendar:selected {
+  background-color: @ac_orange;
+  color: @bg0_hard;
+  border-radius: 4px;
+}
+
+calendar:indeterminate {
+  color: @bg4;
+}
+
+calendar.header {
+  color: @fg1;
+  border-bottom: 1px solid @bg2;
+}
+
+calendar.highlight {
+  color: @fg4;
+}
+
+/* month-nav arrows "<" ">" */
+calendar.button,
+calendar > header > button {
+  color: @fg4;
+  background-color: @bg2;
+  border: 1px solid @bg3;
+  border-radius: 6px;
+  padding: 3px 7px;
+  margin: 2px;
+}
+
+calendar.button:hover,
+calendar > header > button:hover {
+  color: @bg0_hard;
+  background-color: @ac_orange;
+  border-color: @ac_orange;
+}
+
+calendar.button:active,
+calendar > header > button:active {
+  color: @fg1;
+  background-color: @bg3;
+  border-color: @bg3;
+}
+
+calendar.button:disabled,
+calendar > header > button:disabled {
+  color: @bg4;
+  background-color: transparent;
+  border-color: @bg2;
+}
+
+calendar:disabled {
+  color: @bg4;
+}
+
+/* ==========================================================================
+ * 22. Color / font choosers, assistants, misc GTK3 containers
+ * ========================================================================== */
+colorchooser colorswatch {
+  border-radius: 6px;
+  border: 1px solid @bg3;
+}
+
+colorchooser colorswatch:selected {
+  border-color: @ac_orange;
+}
+
+colorchooser colorswatch#add-color-button {
+  background-color: @bg2;
+  color: @fg1;
+}
+
+fontchooser .dim-label {
+  color: @fg4;
+}
+
+assistant .sidebar {
+  background-color: @bg0_soft;
+  border-top: 1px solid @bg2;
+}
+
+assistant .sidebar label {
+  padding: 6px 12px;
+  color: @fg4;
+}
+
+assistant .sidebar label.highlight {
+  color: @fg0;
+  font-weight: bold;
+}
+
+/* shortcuts window, emoji picker, popover grids */
+shortcuts-section {
+  background-color: @bg0;
+}
+
+emojichooser > box {
+  background-color: @bg0_soft;
+}
+
+emoji-picker button.emoji {
+  border-radius: 6px;
+}
+
+/* ==========================================================================
+ * 23. Status colors for anything tagged error / warning / success
+ * ========================================================================== */
+.error {
+  color: @ac_red;
+}
+
+.warning {
+  color: @ac_yellow;
+}
+
+.success {
+  color: @ac_aqua;
+}
+
+.accent {
+  color: @ac_orange;
+}
+
+.destructive {
+  color: @ac_red;
+}
