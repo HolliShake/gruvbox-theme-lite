@@ -773,20 +773,50 @@ menu,
 .context-menu {
   background-color: @bg0_soft;
   border: 1px solid @bg3;
-  border-radius: 0;
   padding: 4px 0;
   color: @fg1;
 }
 
-/* the popup window itself must match the menu so no stray corner pixels show */
+/* Popups render on a 32-bit ARGB surface when a compositing manager that
+ * honors the GTK CSD contract (_GTK_FRAME_EXTENTS) is running, so the
+ * popup window background must stay transparent and let the rounded
+ * menu corners show through.  GTK clears any window without a css
+ * background pattern to opaque black, so this rule is required — it is
+ * what removes the black square corners behind border-radius. */
+.background.popup,
 window.popup,
 .popup,
 .popup.background,
 window.popup > decoration {
-  background-color: @bg0_soft;
+  background-color: transparent;
   border: none;
   border-radius: 0;
   box-shadow: none;
+}
+
+/* round CSD menus; drop the css 1px border which would draw square
+ * inside the radius */
+.csd menu,
+.csd .menu,
+.csd .context-menu {
+  border: none;
+  border-radius: 12px;
+}
+
+/* non-composited fallback (no RGBA visual): square menus with a drawn
+ * border, exactly as before CSD support */
+.ssd menu,
+.ssd .menu,
+.ssd .context-menu,
+.solid-csd menu,
+.solid-csd .menu,
+.solid-csd .context-menu {
+  border: 1px solid @bg3;
+  border-radius: 0;
+}
+
+menu menuitem > box {
+  border-spacing: 6px;
 }
 
 menu menuitem,
