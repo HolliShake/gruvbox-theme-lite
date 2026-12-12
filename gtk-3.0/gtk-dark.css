@@ -2128,3 +2128,103 @@ emoji-picker button.emoji {
 .destructive {
   color: @ac_red;
 }
+
+/* ==========================================================================
+ * 24. Rounded popups (requires a compositor-aware session)
+ * --------------------------------------------------------------------------
+ * Only valid once Gdk.Screen.is_composited() is True and GTK can use an RGBA
+ * visual: popup windows are then transparent, so the corners below are real.
+ * Framed client windows are rounded and shadowed by the compositor itself,
+ * so their GTK content stays square on purpose.
+ * Radii: menu 8px, tooltip 6px, popover 10px (matches the gtk-4.0 override).
+ * ========================================================================== */
+
+/* the popup window and its decoration must be see-through, or the corners
+ * show the menu background again */
+window.popup,
+window.background.popup,
+window.background.csd.popup,
+.popup,
+.popup.background,
+window.popup > decoration,
+.csd.popup > decoration {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+}
+
+/* menus: one uniform 1px border, rounded, items inset so the hover pill
+ * never touches or squares off the corners */
+menu,
+.menu,
+.context-menu {
+  background-color: @bg0_soft;
+  background-clip: padding-box;
+  border: 1px solid @bg3;
+  border-radius: 8px;
+  padding: 4px;
+}
+
+menu menuitem,
+.menu menuitem,
+.context-menu menuitem {
+  margin: 0;
+  border-radius: 6px;
+}
+
+menu menuitem:hover,
+menu menuitem:hover:backdrop,
+.menu menuitem:hover,
+.context-menu menuitem:hover {
+  background-color: @bg2;
+  border-radius: 6px;
+}
+
+menu separator,
+.menu separator,
+.context-menu separator {
+  margin: 4px 6px;
+}
+
+/* the menubar's own dropdowns */
+menubar > menuitem {
+  border-radius: 6px;
+}
+
+/* tooltips are their own ARGB window too */
+tooltip,
+tooltip.background {
+  background-color: @bg0_soft;
+  background-clip: padding-box;
+  border: 1px solid @bg4;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+tooltip decoration {
+  background-color: transparent;
+  border-radius: 6px;
+  box-shadow: none;
+  margin: 0;
+}
+
+/* combo / dropdown popup lists (GTK3 popup windows) */
+combobox window.popup menu,
+combobox menu {
+  border-radius: 8px;
+}
+
+/* on-screen-display style floating bars */
+.osd {
+  border-radius: 10px;
+  background-clip: padding-box;
+}
+
+/* in-window popovers (GTK3) */
+popover.background {
+  border-radius: 10px;
+  background-clip: padding-box;
+}
