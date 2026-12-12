@@ -129,14 +129,12 @@ window:backdrop,
 }
 
 /* text selection inside entries, text views and labels */
-selection,
-*:selected {
+selection {
   background-color: @ac_orange;
   color: @bg0_hard;
 }
 
-selection:backdrop,
-*:selected:backdrop {
+selection:backdrop {
   background-color: @bg3;
   color: @fg1;
 }
@@ -240,9 +238,14 @@ decoration:backdrop {
   margin: 0;
 }
 
-.popup decoration {
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-  border-radius: 8px;
+.popup decoration,
+window.popup decoration,
+.csd.popup decoration,
+.tooltip decoration {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .ssd decoration {
@@ -772,6 +775,7 @@ menu,
   border: 1px solid @bg3;
   border-radius: 8px;
   padding: 4px 0;
+  color: @fg1;
 }
 
 menu menuitem,
@@ -780,13 +784,14 @@ menu menuitem,
   min-height: 22px;
   padding: 5px 14px;
   color: @fg1;
+  border-radius: 0;
 }
 
 menu menuitem:hover,
 .menu menuitem:hover,
 .context-menu menuitem:hover {
-  background-color: alpha(@bg2, 0.85);
-  color: @fg1;
+  background-color: @bg2;
+  color: @fg0;
 }
 
 menu menuitem:disabled,
@@ -795,18 +800,177 @@ menu menuitem:disabled,
   color: @bg4;
 }
 
-menu menuitem arrow,
-menu menuitem check,
-menu menuitem radio {
+/* Tray-app menus (nm-applet, pasystray, ...) are popups with no focused
+ * parent window, so GTK often marks them :backdrop. Keep text and hover
+ * colors correct in that state, or hover looks dead and labels look dim. */
+menu:backdrop,
+menu menuitem:backdrop,
+menu label,
+menu label:backdrop,
+menu image,
+menu image:backdrop,
+menu accelerator,
+menu .accelerator {
+  color: @fg1;
+}
+
+menu label.accelerator,
+menu accelerator,
+menu .accelerator {
   color: @fg4;
+}
+
+menu menuitem:hover,
+menu menuitem:hover:backdrop,
+menu menuitem:hover label,
+menu menuitem:hover label:backdrop,
+menu menuitem:hover image {
+  color: @fg0;
+}
+
+menu menuitem:hover,
+menu menuitem:hover:backdrop {
+  background-color: @bg2;
+}
+
+menu menuitem:disabled label,
+menu menuitem:disabled image {
+  color: @bg4;
+}
+
+/* no focus ring inside menus: it draws a yellow box around the hovered row */
+menu *,
+.menu *,
+.context-menu * {
+  outline-style: none;
+  outline-width: 0;
+}
+
+/* submenu arrows and menu icons: fixed box so labels line up */
+menu menuitem arrow {
   min-width: 16px;
   min-height: 16px;
+  color: @fg4;
+  -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
+}
+
+menu menuitem arrow:dir(rtl) {
+  -gtk-icon-source: -gtk-icontheme("pan-start-symbolic");
+}
+
+menu menuitem image {
+  min-width: 16px;
+  min-height: 16px;
+}
+
+menu menuitem > box {
+  border-spacing: 6px;
+}
+
+/* check / radio menu items: undo the generic check/radio box styling so the
+ * indicator sits flush with the label instead of being drawn as a button */
+menuitem check,
+menuitem radio,
+modelbutton check,
+modelbutton radio {
+  min-width: 16px;
+  min-height: 16px;
+  margin: 0 6px 0 0;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+  color: @fg1;
+}
+
+menuitem check:hover,
+menuitem radio:hover,
+modelbutton check:hover,
+modelbutton radio:hover {
+  border: none;
+  background-color: transparent;
+  color: @fg0;
+}
+
+menuitem check:checked,
+menuitem check:indeterminate,
+menuitem radio:checked,
+menuitem radio:indeterminate,
+modelbutton check:checked,
+modelbutton check:indeterminate,
+modelbutton radio:checked,
+modelbutton radio:indeterminate {
+  border: none;
+  background-color: transparent;
+  color: @ac_aqua;
+}
+
+menuitem:hover check:checked,
+menuitem:hover radio:checked {
+  color: @ac_aqua;
+}
+
+menuitem check:disabled,
+menuitem radio:disabled {
+  border: none;
+  background-color: transparent;
+  color: @bg4;
+}
+
+/* sliders inside menu items (pasystray volume rows) */
+menu scale,
+menuitem scale {
+  padding: 0 4px;
+  min-height: 20px;
+}
+
+menu scale trough,
+menuitem scale trough {
+  background-color: @bg3;
+}
+
+menuitem:hover scale trough,
+menuitem:hover levelbar trough,
+menuitem:hover progressbar trough {
+  background-color: @bg4;
+}
+
+menu scale highlight,
+menuitem scale highlight {
+  background-color: @ac_orange;
 }
 
 menu separator,
 .menu separator {
   margin: 4px 0;
   background-color: @bg2;
+}
+
+/* arrows in other widgets (GTK3 needs theme-provided icons) */
+combobox arrow {
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}
+
+expander arrow {
+  -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
+}
+
+expander arrow:checked {
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}
+
+treeview.view.expander {
+  -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
+  color: @fg4;
+}
+
+treeview.view.expander:checked {
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}
+
+treeview.view.expander:hover {
+  color: @fg0;
 }
 
 popover.background {

@@ -398,8 +398,7 @@ list.navigation-sidebar > row:selected {
 }
 
 /* --- text selection ------------------------------------------- */
-selection,
-*:selected {
+selection {
   background-color: @gruv_orange;
   color: @bg0_hard;
 }
@@ -695,4 +694,59 @@ tooltip.background {
   color: @fg1;
   border: 1px solid @bg3;
   border-radius: 8px;
+}
+
+/* --- popover / menu rows: hover, labels and check marks ------------ */
+popover label,
+popover label:backdrop,
+popover image,
+popover image:backdrop {
+  color: @fg1;
+}
+
+popover modelbutton:hover,
+popover.menu modelbutton:hover {
+  background-color: @bg2;
+  color: @fg0;
+}
+
+popover modelbutton:hover label,
+popover modelbutton:hover image {
+  color: @fg0;
+}
+
+popover modelbutton:disabled label {
+  color: @bg4;
+}
+
+popover *,
+popover.menu * {
+  outline-style: none;
+}
+
+/* generic check/radio styling must not turn menu marks into bordered boxes */
+modelbutton check,
+modelbutton radio {
+  min-width: 16px;
+  min-height: 16px;
+  margin: 0 6px 0 0;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  box-shadow: none;
+  color: @fg1;
+}
+
+modelbutton check:checked,
+modelbutton check:indeterminate,
+modelbutton radio:checked,
+modelbutton radio:indeterminate {
+  border: none;
+  background-color: transparent;
+  color: @gruv_aqua;
+}
+
+/* sliders inside popovers (volume rows) */
+popover scale trough {
+  background-color: @bg3;
 }
