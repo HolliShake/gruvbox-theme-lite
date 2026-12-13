@@ -108,12 +108,15 @@
  * 4. Base
  * ========================================================================== */
 * {
+  -gtk-secondary-caret-color: @ac_orange;
+}
+
+*:focus {
   outline-style: solid;
   outline-width: 2px;
   outline-offset: -3px;
   outline-color: alpha(@ac_yellow, 0.6);
   -gtk-outline-radius: 6px;
-  -gtk-secondary-caret-color: @ac_orange;
 }
 
 window,
@@ -773,20 +776,50 @@ menu,
 .context-menu {
   background-color: @bg0_soft;
   border: 1px solid @bg3;
-  border-radius: 0;
   padding: 4px 0;
   color: @fg1;
 }
 
-/* the popup window itself must match the menu so no stray corner pixels show */
+/* Popups render on a 32-bit ARGB surface when a compositing manager that
+ * honors the GTK CSD contract (_GTK_FRAME_EXTENTS) is running, so the
+ * popup window background must stay transparent and let the rounded
+ * menu corners show through.  GTK clears any window without a css
+ * background pattern to opaque black, so this rule is required — it is
+ * what removes the black square corners behind border-radius. */
+.background.popup,
 window.popup,
 .popup,
 .popup.background,
 window.popup > decoration {
-  background-color: @bg0_soft;
+  background-color: transparent;
   border: none;
   border-radius: 0;
   box-shadow: none;
+}
+
+/* round CSD menus; drop the css 1px border which would draw square
+ * inside the radius */
+.csd menu,
+.csd .menu,
+.csd .context-menu {
+  border: none;
+  border-radius: 12px;
+}
+
+/* non-composited fallback (no RGBA visual): square menus with a drawn
+ * border, exactly as before CSD support */
+.ssd menu,
+.ssd .menu,
+.ssd .context-menu,
+.solid-csd menu,
+.solid-csd .menu,
+.solid-csd .context-menu {
+  border: 1px solid @bg3;
+  border-radius: 0;
+}
+
+menu menuitem > box {
+  border-spacing: 6px;
 }
 
 menu menuitem,
@@ -796,6 +829,67 @@ menu menuitem,
   padding: 5px 14px;
   color: @fg1;
   border-radius: 0;
+}
+
+/* A child's hover background is NOT clipped to the parent's
+ * border-radius in GTK, so the square highlight of the FIRST/LAST item
+ * would paint into the popup's transparent corner arc (the hover color
+ * pokes out of the rounded corner).  Match the item's OUTER corner
+ * radius to the popup radius — the same technique upstream Adwaita
+ * applies to menu scroll arrows.  Adwaita itself relies on this exact
+ * geometry at 5px radius / 4px menu padding, where the overlap is
+ * sub-pixel; at 12px it becomes clearly visible, so the matching
+ * radii are required, not cosmetic.  radius(item) <= radius(menu)
+ * keeps the highlight inside even if a user override enlarges the
+ * menu radius.  A separator above the first item already pushes it
+ * below the arc, and :first-child covers every other case. */
+.csd menu menuitem:first-child,
+.csd .menu menuitem:first-child,
+.csd .context-menu menuitem:first-child {
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+.csd menu menuitem:last-child,
+.csd .menu menuitem:last-child,
+.csd .context-menu menuitem:last-child {
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+/* Menu scroll arrows (menus taller than the screen, e.g. pasystray's
+ * device list) are the top/bottom-most painted element while visible;
+ * give them the popup's corner radius so their hover background cannot
+ * spill either (upstream Adwaita pattern, radius matched to the menu). */
+.csd menu > arrow {
+  min-width: 16px;
+  min-height: 16px;
+  padding: 4px;
+  background-color: transparent;
+}
+
+.csd menu > arrow.top {
+  margin-top: -4px;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  -gtk-icon-source: -gtk-icontheme("pan-up-symbolic");
+}
+
+.csd menu > arrow.bottom {
+  margin-top: 8px;
+  margin-bottom: -12px;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}
+
+.csd menu > arrow:hover {
+  background-color: @bg1;
+}
+
+.csd menu > arrow:disabled {
+  color: transparent;
+  background-color: transparent;
 }
 
 menu menuitem:hover,
@@ -1826,6 +1920,7 @@ expander title arrow:hover {
 frame,
 .frame {
   padding: 8px 12px;
+  border-radius: 0;
 }
 
 frame > border,
