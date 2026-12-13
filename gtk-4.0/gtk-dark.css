@@ -828,6 +828,67 @@ menu menuitem,
   border-radius: 0;
 }
 
+/* A child's hover background is NOT clipped to the parent's
+ * border-radius in GTK, so the square highlight of the FIRST/LAST item
+ * would paint into the popup's transparent corner arc (the hover color
+ * pokes out of the rounded corner).  Match the item's OUTER corner
+ * radius to the popup radius — the same technique upstream Adwaita
+ * applies to menu scroll arrows.  Adwaita itself relies on this exact
+ * geometry at 5px radius / 4px menu padding, where the overlap is
+ * sub-pixel; at 12px it becomes clearly visible, so the matching
+ * radii are required, not cosmetic.  radius(item) <= radius(menu)
+ * keeps the highlight inside even if a user override enlarges the
+ * menu radius.  A separator above the first item already pushes it
+ * below the arc, and :first-child covers every other case. */
+.csd menu menuitem:first-child,
+.csd .menu menuitem:first-child,
+.csd .context-menu menuitem:first-child {
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+.csd menu menuitem:last-child,
+.csd .menu menuitem:last-child,
+.csd .context-menu menuitem:last-child {
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+/* Menu scroll arrows (menus taller than the screen, e.g. pasystray's
+ * device list) are the top/bottom-most painted element while visible;
+ * give them the popup's corner radius so their hover background cannot
+ * spill either (upstream Adwaita pattern, radius matched to the menu). */
+.csd menu > arrow {
+  min-width: 16px;
+  min-height: 16px;
+  padding: 4px;
+  background-color: transparent;
+}
+
+.csd menu > arrow.top {
+  margin-top: -4px;
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  -gtk-icon-source: -gtk-icontheme("pan-up-symbolic");
+}
+
+.csd menu > arrow.bottom {
+  margin-top: 8px;
+  margin-bottom: -12px;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}
+
+.csd menu > arrow:hover {
+  background-color: @bg1;
+}
+
+.csd menu > arrow:disabled {
+  color: transparent;
+  background-color: transparent;
+}
+
 menu menuitem:hover,
 .menu menuitem:hover,
 .context-menu menuitem:hover {
