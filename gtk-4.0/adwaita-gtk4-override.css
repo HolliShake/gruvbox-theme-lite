@@ -113,7 +113,7 @@
  * -------------------------------------------------------------------------- */
 
 /* --- focus ring: solid yellow, galaxy TERTIARY ---------------- */
-* {
+*:focus {
   outline-style: solid;
   outline-width: 2px;
   outline-offset: -2px;

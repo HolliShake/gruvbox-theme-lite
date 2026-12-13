@@ -108,12 +108,15 @@
  * 4. Base
  * ========================================================================== */
 * {
+  -gtk-secondary-caret-color: @ac_orange;
+}
+
+*:focus {
   outline-style: solid;
   outline-width: 2px;
   outline-offset: -3px;
   outline-color: alpha(@ac_yellow, 0.6);
   -gtk-outline-radius: 6px;
-  -gtk-secondary-caret-color: @ac_orange;
 }
 
 window,
