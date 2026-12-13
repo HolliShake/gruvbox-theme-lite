@@ -223,8 +223,9 @@ style "gruvbox-treeview-header" = "gruvbox-default" {
 # Frames and statusbar
 # --------------------------------------------------------------------------
 style "gruvbox-frame" = "gruvbox-default" {
-  xthickness = 2
-  ythickness = 2
+  GtkFrame::shadow-type = GTK_SHADOW_ETCHED_IN
+  xthickness = 1
+  ythickness = 1
   bg[NORMAL]        = "#282828"
   fg[NORMAL]        = "#bdae93"
 }

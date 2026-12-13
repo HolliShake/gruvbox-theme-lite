@@ -1917,6 +1917,7 @@ expander title arrow:hover {
 frame,
 .frame {
   padding: 8px 12px;
+  border-radius: 0;
 }
 
 frame > border,
