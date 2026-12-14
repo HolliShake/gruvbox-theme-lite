@@ -780,11 +780,12 @@ menu,
   color: @fg1;
 }
 
-/* With a compositing manager that honors the GTK CSD contract
- * (_GTK_FRAME_EXTENTS), popups render on a 32-bit ARGB surface: the
- * window background must stay transparent so the rounded corners
- * above show through; GTK clears any window without a background
- * pattern to opaque black, so this rule is required, not cosmetic. */
+/* Popups render on a 32-bit ARGB surface when a compositing manager that
+ * honors the GTK CSD contract (_GTK_FRAME_EXTENTS) is running, so the
+ * popup window background must stay transparent and let the rounded
+ * menu corners show through.  GTK clears any window without a css
+ * background pattern to opaque black, so this rule is required — it is
+ * what removes the black square corners behind border-radius. */
 .background.popup,
 window.popup,
 .popup,
@@ -796,8 +797,8 @@ window.popup > decoration {
   box-shadow: none;
 }
 
-/* round CSD menus and drop the css 1px border, which would draw
- * square inside the radius */
+/* round CSD menus; drop the css 1px border which would draw square
+ * inside the radius */
 .csd menu,
 .csd .menu,
 .csd .context-menu {
@@ -805,8 +806,8 @@ window.popup > decoration {
   border-radius: 12px;
 }
 
-/* non-composited fallback (no RGBA visual): square menus with a
- * drawn border, exactly as before the CSD support */
+/* non-composited fallback (no RGBA visual): square menus with a drawn
+ * border, exactly as before CSD support */
 .ssd menu,
 .ssd .menu,
 .ssd .context-menu,
@@ -963,12 +964,11 @@ menu menuitem image {
   min-height: 16px;
 }
 
-/* 'border-spacing' does not exist in GTK3 css (it aborted stylesheet
- * parsing at this point, silently dropping every rule below it); the
- * same 6px gap between the icon and the label comes from margins. */
-menu menuitem > box > * {
-  margin-left: 3px;
-  margin-right: 3px;
+/* Box-based rows (nm-applet's Wi-Fi list): a 6px gap BETWEEN children only,
+ * so their labels start at the same x as every other menu label.
+ * ('border-spacing' is GTK4-only css and a parse error in GTK3.) */
+menu menuitem > box > * + * {
+  margin-left: 6px;
 }
 
 /* check / radio menu items: undo the generic check/radio box styling so the
@@ -2321,4 +2321,41 @@ combobox menu {
 popover.background {
   border-radius: 10px;
   background-clip: padding-box;
+}
+/* ==========================================================================
+ * 25. Tray menu indicators and dialog buttons (nm-applet, pasystray)
+ * ========================================================================== */
+/* One 16px box (14px + 1px border) in every state, so nothing shifts when an
+ * item is toggled. Unchecked items get a quiet outline; without it they read
+ * as randomly indented text. */
+menu menuitem check,
+menu menuitem radio {
+  min-width: 14px;
+  min-height: 14px;
+  margin: 0 6px 0 0;
+  padding: 0;
+  border: 1px solid @bg4;
+  border-radius: 4px;
+}
+
+menu menuitem radio {
+  border-radius: 9999px;
+}
+
+menu menuitem check:checked,
+menu menuitem check:indeterminate,
+menu menuitem radio:checked,
+menu menuitem radio:indeterminate {
+  border: 1px solid @ac_aqua;
+}
+
+menu menuitem check:disabled,
+menu menuitem radio:disabled {
+  border: 1px solid @bg3;
+}
+
+/* keep dialog buttons off the window edges (About, connection editor) */
+dialog .dialog-action-area,
+messagedialog .dialog-action-area {
+  padding: 8px;
 }
