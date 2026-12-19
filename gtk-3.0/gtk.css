@@ -708,32 +708,6 @@ toolbar button {
   padding: 4px 8px;
 }
 
-/* LibreOffice VCL toolbars allocate fixed-width controls; keep theme padding
- * from consuming the label width of their combo boxes and entries. */
-toolbar button,
-.toolbar button,
-.primary-toolbar button,
-.inline-toolbar button {
-  min-width: 0;
-  padding: 2px 4px;
-}
-
-toolbar entry,
-.toolbar entry,
-.primary-toolbar entry,
-.inline-toolbar entry,
-toolbar combobox,
-.toolbar combobox,
-.primary-toolbar combobox,
-.inline-toolbar combobox,
-toolbar combobox button.combo,
-.toolbar combobox button.combo,
-.primary-toolbar combobox button.combo,
-.inline-toolbar combobox button.combo {
-  min-width: 0;
-  padding: 1px 3px;
-}
-
 actionbar,
 searchbar {
   background-color: @bg1;
@@ -1802,32 +1776,6 @@ combobox button.combo {
   padding: 4px 8px;
 }
 
-/* entry + arrow button read as one control; a lone list-box button
- * (button.combo:only-child) keeps its own rounded corners */
-combobox entry,
-combobox entry.combo,
-entry.combo {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-combobox button.combo:not(:only-child),
-button.combo:not(:only-child) {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-  border-top-right-radius: 6px;
-  border-bottom-right-radius: 6px;
-}
-
-combobox button.combo arrow {
-  color: @fg3;
-}
-
-combobox button.combo:hover arrow,
-combobox button.combo:checked arrow {
-  color: @bg0;
-}
-
 dropdown > button {
   background-color: @bg0;
   border-color: @bg3;
@@ -1901,15 +1849,6 @@ frame,
 frame > border {
   border: none;
   border-radius: 0;
-}
-
-/* LibreOffice (gtk3 VCL) paints frames, combo boxes and list boxes through a
- * bare node named `frame` with class `frame` (vcl/unx/gtk3/salnativewidgets-gtk.cxx,
- * GtkControlPart::FrameBorder) and subtracts its padding from the content area.
- * A real GtkFrame has no `.frame` class, so only LibreOffice matches this. */
-frame.frame,
-.frame {
-  padding: 0;
 }
 
 frame > label,
@@ -2270,60 +2209,4 @@ popover.menu modelbutton radio:indeterminate {
 menu menuitem check:disabled,
 menu menuitem radio:disabled {
   border-color: @bg3;
-}
-
-/* ==========================================================================
- * 26. Tray applets and other popup surfaces
- *     (nm-applet, pasystray, blueman, indicator menus ...)
- *
- * GtkMenu creates its own toplevel: window.background.popup (gtkmenu.c:
- * GTK_WINDOW_POPUP + request_csd + class "popup", gtkwindow.c adds
- * "background" and, with a compositor, "csd", otherwise "solid-csd") that
- * holds a `decoration` node and the `menu` node. Only `menu` paints a
- * surface; the window and its decoration stay transparent so the rounded
- * corners show the desktop, not a square backdrop.
- * Must stay after sections 4, 5 and 9.
- * ========================================================================== */
-window.popup,
-window.popup.background,
-window.popup.csd,
-window.popup > decoration,
-window.popup.csd > decoration {
-  background-color: transparent;
-  background-image: none;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  margin: 0;
-}
-
-/* no compositor: the window cannot be transparent, so give it the menu color
- * and let the menu draw the only border */
-window.popup.solid-csd {
-  background-color: @bg1;
-}
-
-window.popup.solid-csd > decoration {
-  border: none;
-}
-
-/* rows built from boxes (nm-applet Wi-Fi list and section headers) and plain
- * labels/images never paint their own background; the menuitem does */
-menu menuitem > box,
-menu menuitem > box > label,
-menu menuitem > box > image,
-menu menuitem > label,
-menu menuitem > image {
-  background-color: transparent;
-  background-image: none;
-}
-
-/* insensitive items are nm-applet's section headers (label between two
- * separators): keep the text dim and the rules visible */
-menu menuitem:disabled > box > label {
-  color: @fg4;
-}
-
-menu menuitem:disabled > box > separator {
-  background-color: @bg3;
 }
