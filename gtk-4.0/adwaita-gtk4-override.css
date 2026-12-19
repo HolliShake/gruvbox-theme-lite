@@ -600,16 +600,19 @@ calendar {
   color: @fg1;
 }
 
-/* day cells stay flat so only the "<" ">" arrows get the box */
-calendar > grid > button {
-  background-color: transparent;
+/* GTK4 day cells are labels (calendar > grid > label.day-number), not buttons */
+calendar > grid > label.day-number {
   color: @fg1;
-  border: none;
 }
 
-calendar > grid > button:selected {
+calendar > grid > label.day-number.other-month {
+  color: @bg4;
+}
+
+calendar > grid > label.day-number:selected {
   background-color: @gruv_orange;
   color: @bg0_hard;
+  border-radius: 6px;
 }
 
 calendar > header > button {

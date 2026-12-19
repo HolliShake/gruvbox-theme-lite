@@ -1,9 +1,21 @@
 /* ==========================================================================
- * Gruvbox-Orange-Dark for GTK 3.20+ and GTK 4 / libadwaita
+ * Gruvbox-Orange-Dark (enhanced) for GTK 3.20+ and GTK 4 / libadwaita
  * Palette: https://github.com/morhetz/gruvbox (by Pavel Pertsev)
- * Structure modelled on the Colloid-based catppuccin/gtk port:
- *   palette -> named colors -> base -> CSD -> widgets -> utility classes
- * The same stylesheet is installed for both gtk-3.0/ and gtk-4.0/.
+ *
+ * What changed from v1:
+ *   - Interaction colors are named once (@hover_soft, @hover, @pressed,
+ *     @focus_ring) instead of repeating alpha() values everywhere.
+ *   - Duplicate rules merged (menu hover, popover.background, tooltip, .osd,
+ *     menubar items, window controls); one rule per job.
+ *   - Short transitions on buttons, rows, entries, switches, sliders, tabs.
+ *   - Popover arrow styled (GTK3 popover > arrow), popover list rows, and
+ *     dropdown popovers share the menu look.
+ *   - Added libadwaita bits: toast, tabbar/tabbox, .navigation-sidebar,
+ *     .raised, .opaque, .selection-mode, row.activatable states, placeholder.
+ *   - Check/radio disabled+checked states, switch focus, slider fill states.
+ *   - GTK4-only selectors (:focus-within) live in their own rules so a GTK3
+ *     parse warning cannot drop the shared rule.
+ * Install the same file as gtk-3.0/gtk.css and gtk-4.0/gtk.css.
  * ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -31,6 +43,13 @@
 @define-color ac_orange  #fe8019;
 @define-color ac_orange_l #ff9a3d;
 
+/* interaction tints, defined once and reused below */
+@define-color hover_soft   alpha(@ac_orange, 0.13);
+@define-color hover        alpha(@ac_orange, 0.22);
+@define-color pressed      alpha(@ac_orange, 0.30);
+@define-color focus_ring   alpha(@ac_yellow, 0.60);
+@define-color scrim        rgba(0, 0, 0, 0.36);
+
 /* --------------------------------------------------------------------------
  * 2. Named colors looked up by GTK3 apps / shell extensions
  * -------------------------------------------------------------------------- */
@@ -38,8 +57,8 @@
 @define-color theme_fg_color               @fg1;
 @define-color theme_base_color             @bg0;
 @define-color theme_text_color             @fg1;
-@define-color theme_selected_bg_color      @ac_orange;
-@define-color theme_selected_fg_color      @bg0_hard;
+@define-color theme_selected_bg_color      @bg2;
+@define-color theme_selected_fg_color      @fg1;
 @define-color theme_unfocused_bg_color     @bg1;
 @define-color theme_unfocused_fg_color     @fg4;
 @define-color theme_unfocused_base_color   @bg0;
@@ -64,7 +83,7 @@
  * -------------------------------------------------------------------------- */
 @define-color accent_color                 @ac_orange;
 @define-color accent_bg_color              @ac_orange;
-@define-color accent_fg_color              @bg0_hard;
+@define-color accent_fg_color              @bg0;
 @define-color destructive_color            @ac_red;
 @define-color destructive_bg_color         @ac_red;
 @define-color destructive_fg_color         @fg0;
@@ -81,27 +100,27 @@
 @define-color headerbar_bg_color           @bg0_soft;
 @define-color headerbar_fg_color           @fg1;
 @define-color headerbar_border_color       @bg2;
-@define-color headerbar_backdrop_color     @bg0;
-@define-color headerbar_shade_color        rgba(0, 0, 0, 0.36);
+@define-color headerbar_backdrop_color     @bg0_soft;
+@define-color headerbar_shade_color        @scrim;
 @define-color card_bg_color                @bg1;
 @define-color card_fg_color                @fg1;
-@define-color card_shade_color             rgba(0, 0, 0, 0.36);
+@define-color card_shade_color             @scrim;
 @define-color dialog_bg_color              @bg0;
 @define-color dialog_fg_color              @fg1;
-@define-color popover_bg_color             @bg0_soft;
+@define-color popover_bg_color             @bg1;
 @define-color popover_fg_color             @fg1;
-@define-color popover_shade_color          rgba(0, 0, 0, 0.36);
+@define-color popover_shade_color          @scrim;
 @define-color sidebar_bg_color             @bg0;
 @define-color sidebar_fg_color             @fg1;
 @define-color sidebar_backdrop_color       @bg0;
-@define-color sidebar_shade_color          rgba(0, 0, 0, 0.36);
+@define-color sidebar_shade_color          @scrim;
 @define-color secondary_sidebar_bg_color   @bg0_soft;
 @define-color secondary_sidebar_fg_color   @fg1;
 @define-color secondary_sidebar_backdrop_color @bg0;
-@define-color secondary_sidebar_shade_color rgba(0, 0, 0, 0.36);
+@define-color secondary_sidebar_shade_color @scrim;
 @define-color thumbnail_bg_color           @bg1;
 @define-color thumbnail_fg_color           @fg1;
-@define-color shade_color                  rgba(0, 0, 0, 0.36);
+@define-color shade_color                  @scrim;
 @define-color scrollbar_outline_color      @bg0_hard;
 
 /* ==========================================================================
@@ -115,7 +134,7 @@
   outline-style: solid;
   outline-width: 2px;
   outline-offset: -3px;
-  outline-color: alpha(@ac_yellow, 0.6);
+  outline-color: @focus_ring;
   -gtk-outline-radius: 6px;
 }
 
@@ -128,10 +147,8 @@ window,
 window:backdrop,
 .background:backdrop {
   color: @fg4;
-  background-color: @bg0;
 }
 
-/* text selection inside entries, text views and labels */
 selection {
   background-color: @ac_orange;
   color: @bg0_hard;
@@ -142,7 +159,6 @@ selection:backdrop {
   color: @fg1;
 }
 
-/* links */
 *:link,
 .link {
   color: @ac_aqua;
@@ -157,14 +173,23 @@ selection:backdrop {
   color: @fg0;
 }
 
-/* tooltips */
+/* floating surfaces: tooltips, OSD, in-app notifications */
 tooltip,
 tooltip.background {
-  background-color: @bg0_soft;
-  border: 1px solid @bg4;
-  border-radius: 0;
+  background-color: @bg1;
+  background-clip: padding-box;
+  border: 1px solid @bg3;
+  border-radius: 7px;
+  box-shadow: none;
   color: @fg1;
   padding: 4px;
+}
+
+tooltip decoration {
+  background-color: transparent;
+  border-radius: 7px;
+  box-shadow: none;
+  margin: 0;
 }
 
 tooltip > box {
@@ -175,11 +200,11 @@ tooltip label {
   color: @fg1;
 }
 
-/* on-screen-display / floating bars */
 .osd {
   background-color: alpha(@bg0_hard, 0.85);
+  background-clip: padding-box;
   color: @fg1;
-  border-radius: 8px;
+  border-radius: 12px;
   border: 1px solid @bg3;
 }
 
@@ -191,65 +216,70 @@ tooltip label {
 
 .osd button:hover {
   background-color: @bg2;
+  color: @fg0;
 }
 
-.app-notification {
-  background-color: @bg0;
+.app-notification,
+toast {
+  background-color: @bg1;
+  color: @fg1;
   border: 1px solid @bg3;
-  border-radius: 8px;
+  border-radius: 12px;
   padding: 8px;
 }
 
-/* rubberband selection */
+toast button {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+toast button:hover {
+  background-color: @hover_soft;
+  color: @fg1;
+}
+
 rubberband,
 .rubberband {
   border: 1px solid @ac_orange;
   background-color: alpha(@ac_orange, 0.18);
 }
 
-/* drag and drop highlight */
 *:drop(active) {
   box-shadow: inset 0 0 0 2px @ac_orange;
+}
+
+/* small utility surfaces */
+.raised {
+  background-color: @bg1;
+  border: 1px solid @bg2;
+}
+
+.opaque {
+  background-color: @ac_orange;
+  color: @bg0;
 }
 
 /* ==========================================================================
  * 5. Client-side decorations (CSD) and window frame
  * ========================================================================== */
-/* Your compositor already rounds, clips and shadows framed windows, so GTK
- * must not draw its own CSD shadow, margin or border: they sit inside the
- * compositor's clip and get cut at the corners (erased / smudged edges). */
+/* The compositor rounds, clips and shadows framed windows, so GTK must not
+ * draw its own CSD shadow, margin or border (corners would get smudged). */
 decoration,
-decoration:backdrop {
-  border-radius: 0;
-  border: none;
-  box-shadow: none;
-  margin: 0;
-}
-
+decoration:backdrop,
 .maximized decoration,
 .fullscreen decoration,
 .tiled decoration,
 .tiled-top decoration,
 .tiled-bottom decoration,
 .tiled-left decoration,
-.tiled-right decoration {
-  border-radius: 0;
-  box-shadow: none;
-  margin: 0;
-}
-
+.tiled-right decoration,
+.ssd decoration,
 .popup decoration,
 window.popup decoration,
 .csd.popup decoration,
 .tooltip decoration {
-  margin: 0;
+  border-radius: 0;
   border: none;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.ssd decoration {
-  border-radius: 0;
   box-shadow: none;
   margin: 0;
 }
@@ -261,7 +291,6 @@ window.popup decoration,
   border: 1px solid @bg3;
 }
 
-/* dialogs (GTK3/4) */
 dialog,
 messagedialog,
 .window-frame {
@@ -274,9 +303,19 @@ messagedialog .titlebar label.title {
   font-weight: bold;
 }
 
-messagedialog.csd .dialog-action-area,
+/* keep dialog buttons off the window edges and sized to their labels */
+dialog .dialog-action-area,
+messagedialog .dialog-action-area,
 messagedialog .response-area {
   padding: 8px;
+}
+
+dialog .dialog-action-area button,
+dialog .dialog-action-box button,
+messagedialog .dialog-action-area button,
+messagedialog .dialog-action-box button,
+messagedialog .response-area button {
+  min-width: 0;
 }
 
 /* ==========================================================================
@@ -287,26 +326,22 @@ button,
   min-height: 24px;
   min-width: 16px;
   padding: 4px 10px;
-  border: 1px solid @bg3;
-  border-radius: 8px;
+  border: 1px solid @bg2;
+  border-radius: 14px;
   background-color: @bg2;
   color: @fg1;
   box-shadow: none;
   text-shadow: none;
   -gtk-icon-shadow: none;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
 }
 
-button:hover {
-  border-color: @bg4;
-  background-color: @bg3;
-  color: @fg0;
-}
-
+button:hover,
 button:active,
 button:checked {
   border-color: @ac_orange;
   background-color: @ac_orange;
-  color: @bg0_hard;
+  color: @bg0;
 }
 
 button:focus {
@@ -339,14 +374,14 @@ button.text-button.flat {
 }
 
 button.flat:hover {
-  background-color: alpha(@ac_orange, 0.13);
+  background-color: @hover_soft;
   border-color: transparent;
   color: @fg1;
 }
 
 button.flat:active,
 button.flat:checked {
-  background-color: alpha(@ac_orange, 0.28);
+  background-color: @pressed;
   color: @fg0;
 }
 
@@ -375,26 +410,13 @@ button.pill {
 button.suggested-action {
   background-color: @ac_orange;
   border-color: @ac_orange;
-  color: @bg0_hard;
+  color: @bg0;
 }
 
 button.suggested-action:hover {
   background-color: @ac_orange_l;
   border-color: @ac_orange_l;
   color: @bg0_hard;
-}
-
-button.suggested-action:active,
-button.suggested-action:checked {
-  background-color: @ac_yellow;
-  border-color: @ac_yellow;
-  color: @bg0_hard;
-}
-
-button.suggested-action:disabled {
-  background-color: @bg1;
-  border-color: @bg2;
-  color: @bg4;
 }
 
 button.destructive-action {
@@ -409,6 +431,8 @@ button.destructive-action:hover {
   color: @bg0_hard;
 }
 
+button.suggested-action:active,
+button.suggested-action:checked,
 button.destructive-action:active,
 button.destructive-action:checked {
   background-color: @ac_yellow;
@@ -416,6 +440,7 @@ button.destructive-action:checked {
   color: @bg0_hard;
 }
 
+button.suggested-action:disabled,
 button.destructive-action:disabled {
   background-color: @bg1;
   border-color: @bg2;
@@ -423,8 +448,7 @@ button.destructive-action:disabled {
 }
 
 /* linked / segmented buttons */
-.linked:not(.vertical) > button:not(:first-child):not(:last-child),
-.linked:not(.vertical) > button:not(:only-child):not(:first-child):not(:last-child) {
+.linked:not(.vertical) > button:not(:first-child):not(:last-child) {
   border-radius: 0;
   border-left-width: 0;
 }
@@ -456,7 +480,6 @@ button.destructive-action:disabled {
   border-top-width: 0;
 }
 
-/* menu buttons / toggle buttons with arrows */
 menubutton > button,
 menubutton.flat > button {
   min-width: 16px;
@@ -466,17 +489,9 @@ menubutton arrow {
   color: @fg4;
 }
 
-/* Dialog actions should size to their labels, not to an inherited minimum. */
-dialog .dialog-action-area button,
-dialog .dialog-action-box button,
-messagedialog .dialog-action-area button,
-messagedialog .dialog-action-box button,
-messagedialog .response-area button {
-  min-width: 0;
-}
-
-/* window close/min/max buttons (GTK3 headerbars) */
-button.titlebutton {
+/* GTK3 titlebuttons and GTK4 window controls (colored dots: see section 24) */
+button.titlebutton,
+windowcontrols button {
   min-height: 22px;
   min-width: 22px;
   padding: 2px;
@@ -486,17 +501,18 @@ button.titlebutton {
   color: @fg1;
 }
 
-button.titlebutton:hover {
+button.titlebutton:hover,
+windowcontrols button:hover {
   background-color: @bg3;
   color: @fg0;
 }
 
 button.titlebutton:active {
   background-color: @bg4;
-  color: @fg0;
 }
 
-button.titlebutton.close:hover {
+button.titlebutton.close:hover,
+windowcontrols button.close:hover {
   background-color: @ac_red;
   color: @fg0;
 }
@@ -504,25 +520,6 @@ button.titlebutton.close:hover {
 button.titlebutton:backdrop {
   color: @fg4;
   background-color: transparent;
-}
-
-/* GTK4 window controls */
-windowcontrols button {
-  min-height: 22px;
-  min-width: 22px;
-  padding: 2px;
-  border-radius: 11px;
-  border-color: transparent;
-  background-color: transparent;
-}
-
-windowcontrols button:hover {
-  background-color: @bg3;
-}
-
-windowcontrols button.close:hover {
-  background-color: @ac_red;
-  color: @fg0;
 }
 
 /* ==========================================================================
@@ -540,6 +537,7 @@ passwordentry {
   color: @fg1;
   caret-color: @ac_yellow;
   box-shadow: none;
+  transition: border-color 120ms ease-out;
 }
 
 entry:hover,
@@ -548,7 +546,11 @@ entry:hover,
 }
 
 entry:focus,
-.entry:focus,
+.entry:focus {
+  border-color: @ac_yellow;
+}
+
+/* GTK4 focuses the inner text node: kept separate from the rule above */
 entry:focus-within {
   border-color: @ac_yellow;
 }
@@ -609,14 +611,13 @@ text placeholder {
   color: @bg4;
 }
 
-/* progress shown inside entries (e.g. loading) */
 entry progress {
   border-radius: 0 0 3px 3px;
   background-color: @ac_orange;
 }
 
 /* ==========================================================================
- * 8. Headerbar / toolbar / actionbar / searchbar / pathbar
+ * 8. Headerbar / toolbar / actionbar / searchbar / pathbar / tabbar
  * ========================================================================== */
 headerbar,
 .titlebar {
@@ -624,10 +625,7 @@ headerbar,
   padding: 4px 10px;
   background-color: @bg0_soft;
   border-bottom: 1px solid @bg2;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
+  border-radius: 0;
   box-shadow: none;
   color: @fg1;
 }
@@ -635,7 +633,6 @@ headerbar,
 headerbar:backdrop,
 .titlebar:backdrop {
   color: @fg4;
-  background-color: @bg0;
 }
 
 headerbar .title,
@@ -650,9 +647,7 @@ headerbar .subtitle,
   color: @fg4;
 }
 
-/* Header bar children fill the bar's full content height by default, which
- * stretches the buttons of dialog/file-chooser header bars. The 5px margins
- * keep them at their natural height inside the 44px content area. */
+/* 5px margins keep header buttons at natural height inside the 44px bar */
 headerbar button:not(.titlebutton),
 .titlebar button:not(.titlebutton) {
   margin-top: 5px;
@@ -661,16 +656,23 @@ headerbar button:not(.titlebutton),
 
 headerbar button:not(.suggested-action):not(.destructive-action) {
   background-color: @bg2;
-  border-color: @bg3;
+  border-color: @bg2;
 }
 
 headerbar button:not(.suggested-action):not(.destructive-action):hover {
-  background-color: @bg3;
+  background-color: @ac_orange;
+  border-color: @ac_orange;
+  color: @bg0;
 }
 
 headerbar button.flat:not(.suggested-action):not(.destructive-action) {
   background-color: transparent;
   border-color: transparent;
+}
+
+headerbar button.flat:not(.suggested-action):not(.destructive-action):hover {
+  background-color: @hover_soft;
+  color: @fg1;
 }
 
 headerbar entry,
@@ -694,7 +696,9 @@ headerbar stackswitcher button {
 }
 
 toolbar,
-.toolbar {
+.toolbar,
+.primary-toolbar,
+.inline-toolbar {
   padding: 4px;
   background-color: @bg1;
   border-bottom: 1px solid @bg2;
@@ -704,16 +708,40 @@ toolbar button {
   padding: 4px 8px;
 }
 
-.primary-toolbar,
-.inline-toolbar {
+/* LibreOffice VCL toolbars allocate fixed-width controls; keep theme padding
+ * from consuming the label width of their combo boxes and entries. */
+toolbar button,
+.toolbar button,
+.primary-toolbar button,
+.inline-toolbar button {
+  min-width: 0;
+  padding: 2px 4px;
+}
+
+toolbar entry,
+.toolbar entry,
+.primary-toolbar entry,
+.inline-toolbar entry,
+toolbar combobox,
+.toolbar combobox,
+.primary-toolbar combobox,
+.inline-toolbar combobox,
+toolbar combobox button.combo,
+.toolbar combobox button.combo,
+.primary-toolbar combobox button.combo,
+.inline-toolbar combobox button.combo {
+  min-width: 0;
+  padding: 1px 3px;
+}
+
+actionbar,
+searchbar {
   background-color: @bg1;
-  border-color: @bg2;
+  padding: 4px;
 }
 
 actionbar {
-  background-color: @bg1;
   border-top: 1px solid @bg2;
-  padding: 4px;
 }
 
 actionbar > revealer > box {
@@ -721,9 +749,7 @@ actionbar > revealer > box {
 }
 
 searchbar {
-  background-color: @bg1;
   border-bottom: 1px solid @bg2;
-  padding: 4px;
 }
 
 statusbar {
@@ -732,7 +758,29 @@ statusbar {
   background-color: @bg0_soft;
 }
 
-/* file chooser / nautilus path bars */
+/* libadwaita tab bar */
+tabbar,
+tabbar > revealer > box {
+  background-color: @bg0_soft;
+  border-bottom: 1px solid @bg2;
+}
+
+tabbar tab {
+  border-radius: 8px;
+  margin: 3px 2px;
+  color: @fg4;
+}
+
+tabbar tab:hover {
+  background-color: @bg1;
+  color: @fg1;
+}
+
+tabbar tab:selected {
+  background-color: @bg2;
+  color: @fg1;
+}
+
 .path-bar button,
 pathbar button {
   padding: 3px 8px;
@@ -755,6 +803,7 @@ placesview .server-list-button > image {
 
 /* ==========================================================================
  * 9. Menus, popovers, model buttons
+ *    One surface for all of them: bg1, 1px bg3 border, 12px radius.
  * ========================================================================== */
 menubar {
   background-color: @bg0_soft;
@@ -764,6 +813,7 @@ menubar {
 
 menubar > menuitem {
   padding: 4px 10px;
+  border-radius: 6px;
   color: @fg1;
 }
 
@@ -774,149 +824,77 @@ menubar > menuitem:hover {
 menu,
 .menu,
 .context-menu {
-  background-color: @bg0_soft;
+  background-color: @bg1;
+  background-clip: padding-box;
   border: 1px solid @bg3;
-  padding: 4px 0;
+  border-radius: 12px;
+  padding: 6px 4px;
   color: @fg1;
 }
 
-/* Popups render on a 32-bit ARGB surface when a compositing manager that
- * honors the GTK CSD contract (_GTK_FRAME_EXTENTS) is running, so the
- * popup window background must stay transparent and let the rounded
- * menu corners show through.  GTK clears any window without a css
- * background pattern to opaque black, so this rule is required — it is
- * what removes the black square corners behind border-radius. */
+combobox window.popup menu,
+combobox menu {
+  border-radius: 12px;
+}
+
+/* popup windows stay transparent so the rounded corners show through */
 .background.popup,
 window.popup,
 .popup,
 .popup.background,
-window.popup > decoration {
+window.popup > decoration,
+.csd.popup > decoration {
   background-color: transparent;
+  background-image: none;
   border: none;
   border-radius: 0;
   box-shadow: none;
+  margin: 0;
 }
 
-/* round CSD menus; drop the css 1px border which would draw square
- * inside the radius */
-.csd menu,
-.csd .menu,
-.csd .context-menu {
-  border: none;
-  border-radius: 12px;
-}
-
-/* non-composited fallback (no RGBA visual): square menus with a drawn
- * border, exactly as before CSD support */
-.ssd menu,
-.ssd .menu,
-.ssd .context-menu,
 .solid-csd menu,
 .solid-csd .menu,
 .solid-csd .context-menu {
-  border: 1px solid @bg3;
   border-radius: 0;
-}
-
-menu menuitem > box > * {
-  margin-left: 3px;
-  margin-right: 3px;
 }
 
 menu menuitem,
 .menu menuitem,
 .context-menu menuitem {
-  min-height: 22px;
-  padding: 5px 14px;
+  min-height: 18px;
+  padding: 4px 8px;
+  border-radius: 7px;
   color: @fg1;
-  border-radius: 0;
-}
-
-/* A child's hover background is NOT clipped to the parent's
- * border-radius in GTK, so the square highlight of the FIRST/LAST item
- * would paint into the popup's transparent corner arc (the hover color
- * pokes out of the rounded corner).  Match the item's OUTER corner
- * radius to the popup radius — the same technique upstream Adwaita
- * applies to menu scroll arrows.  Adwaita itself relies on this exact
- * geometry at 5px radius / 4px menu padding, where the overlap is
- * sub-pixel; at 12px it becomes clearly visible, so the matching
- * radii are required, not cosmetic.  radius(item) <= radius(menu)
- * keeps the highlight inside even if a user override enlarges the
- * menu radius.  A separator above the first item already pushes it
- * below the arc, and :first-child covers every other case. */
-.csd menu menuitem:first-child,
-.csd .menu menuitem:first-child,
-.csd .context-menu menuitem:first-child {
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
-}
-
-.csd menu menuitem:last-child,
-.csd .menu menuitem:last-child,
-.csd .context-menu menuitem:last-child {
-  border-bottom-left-radius: 12px;
-  border-bottom-right-radius: 12px;
-}
-
-/* Menu scroll arrows (menus taller than the screen, e.g. pasystray's
- * device list) are the top/bottom-most painted element while visible;
- * give them the popup's corner radius so their hover background cannot
- * spill either (upstream Adwaita pattern, radius matched to the menu). */
-.csd menu > arrow {
-  min-width: 16px;
-  min-height: 16px;
-  padding: 4px;
-  background-color: transparent;
-}
-
-.csd menu > arrow.top {
-  margin-top: -4px;
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
-  -gtk-icon-source: -gtk-icontheme("pan-up-symbolic");
-}
-
-.csd menu > arrow.bottom {
-  margin-top: 8px;
-  margin-bottom: -12px;
-  border-bottom-left-radius: 12px;
-  border-bottom-right-radius: 12px;
-  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
-}
-
-.csd menu > arrow:hover {
-  background-color: @bg1;
-}
-
-.csd menu > arrow:disabled {
-  color: transparent;
-  background-color: transparent;
+  transition: background-color 80ms ease-out;
 }
 
 menu menuitem:hover,
+menu menuitem:hover:backdrop,
 .menu menuitem:hover,
 .context-menu menuitem:hover {
-  background-color: @bg2;
-  color: @fg0;
+  background-color: @hover;
+  color: @fg1;
 }
 
 menu menuitem:disabled,
 .menu menuitem:disabled,
-.context-menu menuitem:disabled {
-  color: @bg4;
+.context-menu menuitem:disabled,
+menu menuitem:disabled label,
+menu menuitem:disabled image {
+  color: @fg4;
 }
 
-/* Tray-app menus (nm-applet, pasystray, ...) are popups with no focused
- * parent window, so GTK often marks them :backdrop. Keep text and hover
- * colors correct in that state, or hover looks dead and labels look dim. */
+/* Tray-app menus are popups with no focused parent, so GTK marks them
+ * :backdrop. Keep text and hover colors right in that state. */
 menu:backdrop,
 menu menuitem:backdrop,
 menu label,
 menu label:backdrop,
 menu image,
 menu image:backdrop,
-menu accelerator,
-menu .accelerator {
+menu menuitem:hover label,
+menu menuitem:hover label:backdrop,
+menu menuitem:hover image {
   color: @fg1;
 }
 
@@ -926,22 +904,34 @@ menu .accelerator {
   color: @fg4;
 }
 
-menu menuitem:hover,
-menu menuitem:hover:backdrop,
-menu menuitem:hover label,
-menu menuitem:hover label:backdrop,
-menu menuitem:hover image {
-  color: @fg0;
+/* scroll arrows of tall menus share the popup radius */
+.csd menu > arrow {
+  min-width: 16px;
+  min-height: 16px;
+  padding: 4px;
+  background-color: transparent;
 }
 
-menu menuitem:hover,
-menu menuitem:hover:backdrop {
-  background-color: @bg2;
+.csd menu > arrow.top {
+  margin-top: -6px;
+  border-radius: 7px;
+  -gtk-icon-source: -gtk-icontheme("pan-up-symbolic");
 }
 
-menu menuitem:disabled label,
-menu menuitem:disabled image {
-  color: @bg4;
+.csd menu > arrow.bottom {
+  margin-top: 6px;
+  margin-bottom: -6px;
+  border-radius: 7px;
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}
+
+.csd menu > arrow:hover {
+  background-color: @hover;
+}
+
+.csd menu > arrow:disabled {
+  color: transparent;
+  background-color: transparent;
 }
 
 /* no focus ring inside menus: it draws a yellow box around the hovered row */
@@ -952,7 +942,6 @@ menu *,
   outline-width: 0;
 }
 
-/* submenu arrows and menu icons: fixed box so labels line up */
 menu menuitem arrow {
   min-width: 16px;
   min-height: 16px;
@@ -969,15 +958,137 @@ menu menuitem image {
   min-height: 16px;
 }
 
-/* 'border-spacing' is GTK4-only css (a parse error in GTK3); the same
- * 6px gap between the icon and the label comes from margins. */
-menu menuitem > box > * {
-  margin-left: 3px;
-  margin-right: 3px;
+/* box-based rows (nm-applet Wi-Fi list): gap between children only.
+ * 'border-spacing' is GTK4-only and a parse error in GTK3. */
+menu menuitem > box > * + * {
+  margin-left: 6px;
 }
 
-/* check / radio menu items: undo the generic check/radio box styling so the
- * indicator sits flush with the label instead of being drawn as a button */
+menu separator,
+.menu separator,
+popover separator {
+  margin: 6px 8px;
+  background-color: @bg3;
+}
+
+menu scale,
+menuitem scale {
+  padding: 0 4px;
+  min-height: 20px;
+}
+
+menu scale trough,
+menuitem scale trough {
+  background-color: @bg3;
+}
+
+menuitem:hover scale trough,
+menuitem:hover levelbar trough,
+menuitem:hover progressbar trough {
+  background-color: @bg4;
+}
+
+menu scale highlight,
+menuitem scale highlight {
+  background-color: @ac_orange;
+}
+
+/* arrows in other widgets (GTK3 needs theme-provided icons) */
+combobox arrow {
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}
+
+expander arrow {
+  -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
+}
+
+expander arrow:checked {
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}
+
+treeview.view.expander {
+  -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
+  color: @fg4;
+}
+
+treeview.view.expander:checked {
+  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
+}
+
+treeview.view.expander:hover {
+  color: @fg0;
+}
+
+/* popovers */
+popover.background {
+  background-color: @bg1;
+  background-clip: padding-box;
+  border: 1px solid @bg3;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+popover.background > stack,
+popover.background > box,
+popover.background > contents {
+  color: @fg1;
+}
+
+popover.background > contents {
+  background-color: @bg1;
+  border-radius: 12px;
+  padding: 6px 4px;
+}
+
+/* GTK3 popover arrow follows the popover surface */
+popover > arrow,
+popover.background > arrow {
+  background-color: @bg1;
+  border: 1px solid @bg3;
+  box-shadow: none;
+}
+
+popover.menu modelbutton {
+  min-height: 26px;
+  padding: 4px 10px;
+}
+
+popover viewport,
+popover scrolledwindow,
+popover list,
+popover listview {
+  background-color: transparent;
+}
+
+modelbutton,
+.modelbutton {
+  min-height: 26px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  color: @fg1;
+  transition: background-color 80ms ease-out;
+}
+
+modelbutton:hover,
+.modelbutton:hover {
+  background-color: @hover;
+}
+
+modelbutton:active {
+  background-color: @pressed;
+}
+
+modelbutton:disabled {
+  color: @bg4;
+}
+
+modelbutton check,
+modelbutton radio {
+  margin-right: 6px;
+}
+
+/* check / radio menu items: undo the generic box styling so the indicator
+ * sits flush with the label (final look is set in section 25) */
 menuitem check,
 menuitem radio,
 modelbutton check,
@@ -1015,126 +1126,11 @@ modelbutton radio:indeterminate {
   color: @ac_aqua;
 }
 
-menuitem:hover check:checked,
-menuitem:hover radio:checked {
-  color: @ac_aqua;
-}
-
 menuitem check:disabled,
 menuitem radio:disabled {
   border: none;
   background-color: transparent;
   color: @bg4;
-}
-
-/* sliders inside menu items (pasystray volume rows) */
-menu scale,
-menuitem scale {
-  padding: 0 4px;
-  min-height: 20px;
-}
-
-menu scale trough,
-menuitem scale trough {
-  background-color: @bg3;
-}
-
-menuitem:hover scale trough,
-menuitem:hover levelbar trough,
-menuitem:hover progressbar trough {
-  background-color: @bg4;
-}
-
-menu scale highlight,
-menuitem scale highlight {
-  background-color: @ac_orange;
-}
-
-menu separator,
-.menu separator {
-  margin: 4px 0;
-  background-color: @bg2;
-}
-
-/* arrows in other widgets (GTK3 needs theme-provided icons) */
-combobox arrow {
-  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
-}
-
-expander arrow {
-  -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
-}
-
-expander arrow:checked {
-  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
-}
-
-treeview.view.expander {
-  -gtk-icon-source: -gtk-icontheme("pan-end-symbolic");
-  color: @fg4;
-}
-
-treeview.view.expander:checked {
-  -gtk-icon-source: -gtk-icontheme("pan-down-symbolic");
-}
-
-treeview.view.expander:hover {
-  color: @fg0;
-}
-
-popover.background {
-  background-color: @bg0_soft;
-  border: 1px solid @bg3;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-}
-
-popover.background > stack,
-popover.background > box,
-popover.background > contents {
-  color: @fg1;
-}
-
-popover.background > contents {
-  background-color: @bg0_soft;
-  border-radius: 10px;
-  padding: 4px;
-}
-
-popover.menu modelbutton {
-  min-height: 28px;
-  padding: 4px 10px;
-}
-
-popover separator {
-  margin: 4px 0;
-  background-color: @bg2;
-}
-
-modelbutton,
-.modelbutton {
-  min-height: 28px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  color: @fg1;
-}
-
-modelbutton:hover,
-.modelbutton:hover {
-  background-color: alpha(@bg2, 0.85);
-}
-
-modelbutton:active {
-  background-color: @bg3;
-}
-
-modelbutton:disabled {
-  color: @bg4;
-}
-
-modelbutton check,
-modelbutton radio {
-  margin-right: 6px;
 }
 
 /* ==========================================================================
@@ -1156,6 +1152,7 @@ notebook > header > tabs > tab {
   border: 1px solid transparent;
   border-radius: 6px;
   margin: 2px;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
 }
 
 notebook > header > tabs > tab:hover {
@@ -1179,21 +1176,10 @@ notebook > header > tabs > tab button.flat {
   min-width: 16px;
 }
 
-notebook > header.top {
-  border-bottom: 1px solid @bg2;
-}
-
-notebook > header.bottom {
-  border-top: 1px solid @bg2;
-}
-
-notebook > header.left {
-  border-right: 1px solid @bg2;
-}
-
-notebook > header.right {
-  border-left: 1px solid @bg2;
-}
+notebook > header.top { border-bottom: 1px solid @bg2; }
+notebook > header.bottom { border-top: 1px solid @bg2; }
+notebook > header.left { border-right: 1px solid @bg2; }
+notebook > header.right { border-left: 1px solid @bg2; }
 
 notebook > stack,
 notebook > stack > * {
@@ -1206,18 +1192,14 @@ stackswitcher button.text-button {
 
 stackswitcher button:checked,
 viewswitcher button:checked {
-  background-color: @ac_orange;
-  color: @bg0_hard;
+  background-color: @bg2;
+  color: @fg1;
 }
 
 /* ==========================================================================
  * 11. Scrollbars
  * ========================================================================== */
-scrollbar {
-  background-color: transparent;
-  border: none;
-}
-
+scrollbar,
 scrollbar trough {
   background-color: transparent;
   border: none;
@@ -1231,6 +1213,7 @@ scrollbar slider {
   border-radius: 4px;
   background-clip: padding-box;
   background-color: @bg4;
+  transition: background-color 120ms ease-out;
 }
 
 scrollbar slider:hover {
@@ -1248,11 +1231,6 @@ scrollbar slider:disabled {
 scrollbar.horizontal slider {
   min-height: 8px;
   min-width: 32px;
-}
-
-scrollbar.vertical slider {
-  min-width: 8px;
-  min-height: 32px;
 }
 
 scrollbar.overlay-indicator:not(.hovering) slider {
@@ -1273,7 +1251,6 @@ scrollbar button {
   color: @fg4;
 }
 
-/* overshoot / undershoot indicators */
 undershoot.top,
 undershoot.bottom,
 undershoot.left,
@@ -1296,7 +1273,12 @@ iconview,
 listview,
 columnview,
 gridview,
-treeview.view {
+treeview.view,
+list,
+list.view,
+viewport,
+scrolledwindow,
+plug {
   background-color: @bg0;
   color: @fg1;
 }
@@ -1318,15 +1300,17 @@ treeview.view:selected,
 iconview:selected,
 listview > row:selected,
 gridview > child:selected,
-columnview > listview > row:selected {
-  background-color: @ac_orange;
-  color: @bg0_hard;
+columnview > listview > row:selected,
+row:selected {
+  background-color: @bg2;
+  color: @fg1;
 }
 
 .view:selected:backdrop,
 treeview.view:selected:backdrop,
-iconview:selected:backdrop {
-  background-color: @bg3;
+iconview:selected:backdrop,
+row:selected:backdrop {
+  background-color: @bg1;
   color: @fg1;
 }
 
@@ -1338,12 +1322,14 @@ treeview.view {
   border-color: @bg2;
 }
 
-treeview.view.separator {
+treeview.view.separator,
+treeview.view separator {
   min-height: 1px;
   color: @bg2;
 }
 
-treeview.view header button {
+treeview.view header button,
+columnview > header > button {
   background-color: @bg1;
   color: @fg4;
   border: none;
@@ -1351,7 +1337,8 @@ treeview.view header button {
   border-radius: 0;
 }
 
-treeview.view header button:hover {
+treeview.view header button:hover,
+columnview > header > button:hover {
   color: @fg0;
 }
 
@@ -1368,12 +1355,7 @@ treeview.view expander:hover {
 }
 
 treeview.view expander:selected {
-  color: @bg0_hard;
-}
-
-treeview.view separator {
-  min-height: 1px;
-  color: @bg2;
+  color: @fg1;
 }
 
 treeview.view:drop(active) {
@@ -1381,52 +1363,22 @@ treeview.view:drop(active) {
   box-shadow: inset 0 0 0 1px @ac_orange;
 }
 
-columnview > header > button {
-  background-color: @bg1;
-  border-radius: 0;
-  border: none;
-  border-bottom: 1px solid @bg2;
-  color: @fg4;
-}
-
-columnview > header > button:hover {
-  color: @fg0;
-}
-
-/* list boxes (rows) */
-list,
-list.view {
-  background-color: @bg0;
-}
-
 row {
   padding: 4px;
+  transition: background-color 80ms ease-out;
 }
 
-row:hover {
-  background-color: @bg1;
-}
-
-row:selected {
-  background-color: @ac_orange;
-  color: @bg0_hard;
-}
-
-row:selected:backdrop {
-  background-color: @bg3;
-  color: @fg1;
-}
-
-row:disabled {
-  color: @bg4;
-}
-
+row:hover,
 row.activatable:hover {
   background-color: @bg1;
 }
 
 row.activatable:active {
   background-color: @bg2;
+}
+
+row:disabled {
+  color: @bg4;
 }
 
 row .subtitle {
@@ -1467,6 +1419,11 @@ list.boxed-list > row:last-child {
   border-bottom-right-radius: 12px;
 }
 
+.boxed-list > row:hover,
+list.boxed-list > row:hover {
+  background-color: @bg2;
+}
+
 .navigation-sidebar,
 list.navigation-sidebar {
   background-color: transparent;
@@ -1479,13 +1436,13 @@ list.navigation-sidebar {
   padding: 6px 8px;
 }
 
-.navigation-sidebar > row:hover {
-  background-color: @bg1;
+.navigation-sidebar > row:selected {
+  background-color: @bg2;
 }
 
-.navigation-sidebar > row:selected {
-  background-color: @ac_orange;
-  color: @bg0_hard;
+/* selection mode checkboxes in list views */
+.selection-mode row:selected {
+  background-color: @hover;
 }
 
 /* labels: typography helpers and dim variants */
@@ -1494,11 +1451,13 @@ label.dim-label,
   color: @fg4;
 }
 
-label:disabled {
+label:disabled,
+image:disabled {
   color: @bg4;
 }
 
-label:backdrop {
+label:backdrop,
+image:backdrop {
   color: @fg4;
 }
 
@@ -1518,26 +1477,6 @@ label selection {
 .monospace { font-family: monospace; }
 .numeric { font-feature-settings: "tnum"; }
 
-/* symbolic icons inside labels and images */
-image:disabled {
-  color: @bg4;
-}
-
-image:backdrop {
-  color: @fg4;
-}
-
-/* viewport (scrolled window content holder) sits on the base surface */
-viewport {
-  background-color: @bg0;
-  color: @fg1;
-}
-
-/* scrolled windows + scrollbar junction corner */
-scrolledwindow {
-  background-color: @bg0;
-}
-
 scrolledwindow junction {
   background-color: @bg2;
 }
@@ -1545,12 +1484,6 @@ scrolledwindow junction {
 scrolledwindow undershoot,
 scrolledwindow overshoot {
   background-color: transparent;
-}
-
-/* GtkPlug (X11 Xembed host) follows the window surface */
-plug {
-  background-color: @bg0;
-  color: @fg1;
 }
 
 /* ==========================================================================
@@ -1564,10 +1497,10 @@ checkbutton label {
   padding-left: 6px;
 }
 
-checkbutton check,
-radiobutton radio,
 check,
-radio {
+radio,
+checkbutton check,
+radiobutton radio {
   min-width: 16px;
   min-height: 16px;
   margin-right: 5px;
@@ -1575,65 +1508,74 @@ radio {
   background-color: @bg0;
   color: @fg1;
   box-shadow: none;
+  transition: border-color 120ms ease-out, background-color 120ms ease-out;
 }
 
-checkbutton check,
-check {
+check,
+checkbutton check {
   border-radius: 4px;
 }
 
-radiobutton radio,
-radio {
+radio,
+radiobutton radio {
   border-radius: 9999px;
 }
 
-checkbutton check:hover,
-radiobutton radio:hover,
 check:hover,
-radio:hover {
+radio:hover,
+checkbutton check:hover,
+radiobutton radio:hover {
   border-color: @fg3;
   color: @fg0;
 }
 
-checkbutton check:checked,
-check:checked {
+check:checked,
+checkbutton check:checked {
   -gtk-icon-source: -gtk-icontheme("object-select-symbolic");
-  color: @bg0_hard;
-  background-color: @ac_aqua;
-  border-color: @ac_aqua;
 }
 
-radiobutton radio:checked,
-radio:checked {
+radio:checked,
+radiobutton radio:checked {
   -gtk-icon-source: -gtk-icontheme("radio-checked-symbolic");
-  color: @bg0_hard;
-  background-color: @ac_aqua;
-  border-color: @ac_aqua;
 }
 
-checkbutton check:indeterminate,
-check:indeterminate {
+check:indeterminate,
+checkbutton check:indeterminate {
   -gtk-icon-source: -gtk-icontheme("list-remove-symbolic");
-  color: @bg0_hard;
-  background-color: @ac_aqua;
-  border-color: @ac_aqua;
 }
 
-radiobutton radio:indeterminate,
-radio:indeterminate {
+radio:indeterminate,
+radiobutton radio:indeterminate {
   -gtk-icon-source: -gtk-icontheme("radio-mixed-symbolic");
+}
+
+check:checked,
+check:indeterminate,
+radio:checked,
+radio:indeterminate,
+checkbutton check:checked,
+checkbutton check:indeterminate,
+radiobutton radio:checked,
+radiobutton radio:indeterminate {
   color: @bg0_hard;
   background-color: @ac_aqua;
   border-color: @ac_aqua;
 }
 
-checkbutton check:disabled,
-radiobutton radio:disabled,
 check:disabled,
-radio:disabled {
+radio:disabled,
+checkbutton check:disabled,
+radiobutton radio:disabled {
   background-color: @bg1;
   border-color: @bg2;
   color: @bg4;
+}
+
+check:checked:disabled,
+radio:checked:disabled {
+  background-color: @bg3;
+  border-color: @bg3;
+  color: @bg1;
 }
 
 checkbutton:disabled label,
@@ -1641,7 +1583,6 @@ radiobutton:disabled label {
   color: @bg4;
 }
 
-/* checks and radios inside lists and menus follow the surface */
 row check,
 row radio,
 treeview.view check,
@@ -1655,11 +1596,12 @@ treeview.view radio {
 switch {
   min-width: 44px;
   min-height: 24px;
-  border: 1px solid @bg3;
-  border-radius: 12px;
-  background-color: @bg2;
-  color: rgba(0, 0, 0, 0); /* hide GTK3's ON/OFF label gadget */
+  border: 1px solid alpha(@bg3, 0.75);
+  border-radius: 9999px;
+  background-color: transparent;
+  color: rgba(0, 0, 0, 0); /* hide GTK3's ON/OFF label */
   box-shadow: none;
+  transition: background-color 150ms ease-out, border-color 150ms ease-out;
 }
 
 switch:hover {
@@ -1681,9 +1623,14 @@ switch slider {
   min-height: 18px;
   margin: 1px;
   border: none;
-  border-radius: 9px;
+  border-radius: 9999px;
   background-color: @fg4;
   box-shadow: none;
+  transition: background-color 150ms ease-out;
+}
+
+switch:hover slider {
+  background-color: @fg3;
 }
 
 switch:checked slider {
@@ -1748,10 +1695,7 @@ levelbar block.filled.low {
   background-color: @ac_red;
 }
 
-levelbar block.filled.high {
-  background-color: @ac_aqua;
-}
-
+levelbar block.filled.high,
 levelbar block.filled.full {
   background-color: @ac_aqua;
 }
@@ -1809,6 +1753,7 @@ scale slider {
   border-radius: 7px;
   color: @fg1;
   box-shadow: none;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out;
 }
 
 scale slider:hover {
@@ -1821,20 +1766,15 @@ scale slider:active {
   border-color: @fg0;
 }
 
+scale.horizontal slider { margin: -7px 0; }
+scale.vertical slider { margin: 0 -7px; }
+
 scale:disabled trough,
 scale:disabled highlight,
 scale:disabled fill,
 scale:disabled slider {
   background-color: @bg2;
   border-color: @bg3;
-}
-
-scale.horizontal slider {
-  margin: -7px 0;
-}
-
-scale.vertical slider {
-  margin: 0 -7px;
 }
 
 /* ==========================================================================
@@ -1844,18 +1784,48 @@ combobox {
   color: @fg1;
 }
 
-combobox arrow {
+combobox arrow,
+expander arrow,
+expander title arrow {
   color: @fg4;
   min-height: 16px;
   min-width: 16px;
 }
 
-combobox arrow:hover {
+combobox arrow:hover,
+expander arrow:hover,
+expander title arrow:hover {
   color: @fg0;
 }
 
 combobox button.combo {
   padding: 4px 8px;
+}
+
+/* entry + arrow button read as one control; a lone list-box button
+ * (button.combo:only-child) keeps its own rounded corners */
+combobox entry,
+combobox entry.combo,
+entry.combo {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+combobox button.combo:not(:only-child),
+button.combo:not(:only-child) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+combobox button.combo arrow {
+  color: @fg3;
+}
+
+combobox button.combo:hover arrow,
+combobox button.combo:checked arrow {
+  color: @bg0;
 }
 
 dropdown > button {
@@ -1865,6 +1835,8 @@ dropdown > button {
 
 dropdown > button:hover {
   border-color: @bg4;
+  background-color: @bg1;
+  color: @fg1;
 }
 
 dropdown popover.background {
@@ -1874,6 +1846,17 @@ dropdown popover.background {
 dropdown popover listview > row,
 dropdown popover list > row {
   padding: 6px 10px;
+  border-radius: 10px;
+}
+
+dropdown popover listview > row:hover,
+dropdown popover list > row:hover {
+  background-color: @hover;
+}
+
+dropdown popover listview > row:selected,
+dropdown popover list > row:selected {
+  background-color: @bg2;
 }
 
 spinbutton {
@@ -1905,35 +1888,30 @@ spinbutton button:last-child {
   border-bottom-right-radius: 6px;
 }
 
-expander arrow,
-expander title arrow {
-  color: @fg4;
-  min-width: 16px;
-  min-height: 16px;
-}
-
-expander arrow:hover,
-expander title arrow:hover {
-  color: @fg0;
-}
-
 /* ==========================================================================
  * 18. Frames / separators / paned
  * ========================================================================== */
-/* Labeled frames: borderless, with airy padding on both axes. */
 frame,
 .frame {
   padding: 8px 12px;
-  border-radius: 0;
-}
-
-frame > border,
-.frame {
   border: none;
   border-radius: 0;
 }
 
-/* caption on the border line: bold, quiet gray, breathing room */
+frame > border {
+  border: none;
+  border-radius: 0;
+}
+
+/* LibreOffice (gtk3 VCL) paints frames, combo boxes and list boxes through a
+ * bare node named `frame` with class `frame` (vcl/unx/gtk3/salnativewidgets-gtk.cxx,
+ * GtkControlPart::FrameBorder) and subtracts its padding from the content area.
+ * A real GtkFrame has no `.frame` class, so only LibreOffice matches this. */
+frame.frame,
+.frame {
+  padding: 0;
+}
+
 frame > label,
 frame > checkbutton,
 .frame > label {
@@ -1942,12 +1920,8 @@ frame > checkbutton,
   padding: 2px 8px;
 }
 
-frame.flat > border,
-.frame.flat {
-  border-color: transparent;
-}
-
-separator {
+separator,
+paned > separator {
   min-width: 1px;
   min-height: 1px;
   background-color: @bg2;
@@ -1957,23 +1931,9 @@ separator.spacer {
   background-color: transparent;
 }
 
-paned > separator {
-  min-width: 1px;
-  min-height: 1px;
-  background-color: @bg2;
-}
-
 paned > separator:hover,
 paned > separator:active {
   background-color: @ac_orange;
-}
-
-paned.horizontal > separator {
-  min-width: 1px;
-}
-
-paned.vertical > separator {
-  min-height: 1px;
 }
 
 paned > separator.wide {
@@ -2006,18 +1966,19 @@ placessidebar row {
   margin: 1px 4px;
 }
 
-placessidebar row:hover {
+placessidebar row:hover,
+stacksidebar row:hover {
   background-color: @bg1;
 }
 
 placessidebar row:selected {
-  background-color: @ac_orange;
-  color: @bg0_hard;
+  background-color: @bg2;
+  color: @fg1;
 }
 
 placessidebar row:selected image,
 placessidebar row:selected label {
-  color: @bg0_hard;
+  color: @fg1;
 }
 
 placessidebar row.sidebar-placeholder-row {
@@ -2037,10 +1998,6 @@ stacksidebar row {
   padding: 6px;
 }
 
-stacksidebar row:hover {
-  background-color: @bg1;
-}
-
 stacksidebar row:selected {
   background-color: @bg2;
   color: @fg0;
@@ -2052,7 +2009,7 @@ stacksidebar row:selected {
 }
 
 /* ==========================================================================
- * 20. Info bars / banners (GTK3, GTK4, libadwaita)
+ * 20. Info bars / banners
  * ========================================================================== */
 infobar {
   border-width: 0 0 1px 0;
@@ -2061,7 +2018,8 @@ infobar {
 }
 
 infobar.info,
-infobar.question {
+infobar.question,
+banner > revealer > widget {
   background-color: @ac_orange;
   color: @bg0_hard;
 }
@@ -2086,11 +2044,6 @@ infobar button:hover {
   background-color: alpha(@bg0_hard, 0.4);
 }
 
-banner > revealer > widget {
-  background-color: @ac_orange;
-  color: @bg0_hard;
-}
-
 /* ==========================================================================
  * 21. Calendar
  * ========================================================================== */
@@ -2102,12 +2055,13 @@ calendar {
 }
 
 calendar:selected {
-  background-color: @ac_orange;
-  color: @bg0_hard;
+  background-color: @bg2;
+  color: @fg1;
   border-radius: 4px;
 }
 
-calendar:indeterminate {
+calendar:indeterminate,
+calendar:disabled {
   color: @bg4;
 }
 
@@ -2120,7 +2074,6 @@ calendar.highlight {
   color: @fg4;
 }
 
-/* month-nav arrows "<" ">" */
 calendar.button,
 calendar > header > button {
   color: @fg4;
@@ -2152,12 +2105,8 @@ calendar > header > button:disabled {
   border-color: @bg2;
 }
 
-calendar:disabled {
-  color: @bg4;
-}
-
 /* ==========================================================================
- * 22. Color / font choosers, assistants, misc GTK3 containers
+ * 22. Color / font choosers, assistants, misc containers
  * ========================================================================== */
 colorchooser colorswatch {
   border-radius: 6px;
@@ -2192,7 +2141,6 @@ assistant .sidebar label.highlight {
   font-weight: bold;
 }
 
-/* shortcuts window, emoji picker, popover grids */
 shortcuts-section {
   background-color: @bg0;
 }
@@ -2206,47 +2154,141 @@ emoji-picker button.emoji {
 }
 
 /* ==========================================================================
- * 23. Status colors for anything tagged error / warning / success
+ * 23. Status colors and utility classes
  * ========================================================================== */
-.error {
-  color: @ac_red;
+.error { color: @ac_red; }
+.warning { color: @ac_yellow; }
+.success { color: @ac_aqua; }
+.accent { color: @ac_orange; }
+.destructive { color: @ac_red; }
+
+/* ==========================================================================
+ * 24. Window controls: the shell's title bar dots (close, minimize, maximize)
+ * The glyph appears on hover.
+ * ========================================================================== */
+headerbar button.titlebutton.close,
+headerbar button.titlebutton.minimize,
+headerbar button.titlebutton.maximize,
+headerbar windowcontrols button.close:not(.suggested-action),
+headerbar windowcontrols button.minimize:not(.suggested-action),
+headerbar windowcontrols button.maximize:not(.suggested-action) {
+  min-width: 14px;
+  min-height: 14px;
+  margin-left: 4px;
+  margin-right: 4px;
+  padding: 0;
+  border: none;
+  border-radius: 9999px;
+  color: transparent;
 }
 
-.warning {
-  color: @ac_yellow;
+windowcontrols button > image,
+button.titlebutton > image {
+  min-width: 14px;
+  min-height: 14px;
+  padding: 0;
+  background-color: transparent;
+  -gtk-icon-transform: scale(0.65);
 }
 
-.success {
-  color: @ac_aqua;
+headerbar button.titlebutton.close,
+headerbar button.titlebutton.close:hover,
+headerbar windowcontrols button.close:not(.suggested-action),
+headerbar windowcontrols button.close:not(.suggested-action):hover {
+  background-color: @ac_red;
 }
 
-.accent {
-  color: @ac_orange;
+headerbar button.titlebutton.minimize,
+headerbar button.titlebutton.minimize:hover,
+headerbar windowcontrols button.minimize:not(.suggested-action),
+headerbar windowcontrols button.minimize:not(.suggested-action):hover {
+  background-color: @ac_yellow;
 }
 
-.destructive {
-  color: @ac_red;
+headerbar button.titlebutton.maximize,
+headerbar button.titlebutton.maximize:hover,
+headerbar windowcontrols button.maximize:not(.suggested-action),
+headerbar windowcontrols button.maximize:not(.suggested-action):hover {
+  background-color: @ac_green;
+}
+
+headerbar button.titlebutton.close:hover,
+headerbar button.titlebutton.minimize:hover,
+headerbar button.titlebutton.maximize:hover,
+headerbar windowcontrols button.close:not(.suggested-action):hover,
+headerbar windowcontrols button.minimize:not(.suggested-action):hover,
+headerbar windowcontrols button.maximize:not(.suggested-action):hover {
+  color: @bg1;
+}
+
+/* dots dim when the window loses focus */
+headerbar:backdrop button.titlebutton.close,
+headerbar:backdrop button.titlebutton.minimize,
+headerbar:backdrop button.titlebutton.maximize {
+  background-color: @bg3;
 }
 
 /* ==========================================================================
- * 24. Rounded popups (requires a compositor-aware session)
- * --------------------------------------------------------------------------
- * Only valid once Gdk.Screen.is_composited() is True and GTK can use an RGBA
- * visual: popup windows are then transparent, so the corners below are real.
- * Framed client windows are rounded and shadowed by the compositor itself,
- * so their GTK content stays square on purpose.
- * Radii: menu 8px, tooltip 6px, popover 10px (matches the gtk-4.0 override).
+ * 25. Menu indicators: 11px box, 1px dim border, orange when on
+ *     (same as the shell's tray menu). Must stay after section 9.
  * ========================================================================== */
+menu menuitem check,
+menu menuitem radio,
+popover.menu modelbutton check,
+popover.menu modelbutton radio {
+  min-width: 9px;
+  min-height: 9px;
+  margin: 0 6px 0 0;
+  padding: 0;
+  border: 1px solid @fg4;
+  border-radius: 3px;
+  background-color: transparent;
+  color: transparent;
+  -gtk-icon-source: none;
+}
 
-/* the popup window and its decoration must be see-through, or the corners
- * show the menu background again */
+menu menuitem radio,
+popover.menu modelbutton radio {
+  border-radius: 9999px;
+}
+
+menu menuitem check:checked,
+menu menuitem check:indeterminate,
+menu menuitem radio:checked,
+menu menuitem radio:indeterminate,
+menuitem:hover check:checked,
+menuitem:hover radio:checked,
+popover.menu modelbutton check:checked,
+popover.menu modelbutton check:indeterminate,
+popover.menu modelbutton radio:checked,
+popover.menu modelbutton radio:indeterminate {
+  border: 1px solid @fg4;
+  background-color: @ac_orange;
+  color: transparent;
+}
+
+menu menuitem check:disabled,
+menu menuitem radio:disabled {
+  border-color: @bg3;
+}
+
+/* ==========================================================================
+ * 26. Tray applets and other popup surfaces
+ *     (nm-applet, pasystray, blueman, indicator menus ...)
+ *
+ * GtkMenu creates its own toplevel: window.background.popup (gtkmenu.c:
+ * GTK_WINDOW_POPUP + request_csd + class "popup", gtkwindow.c adds
+ * "background" and, with a compositor, "csd", otherwise "solid-csd") that
+ * holds a `decoration` node and the `menu` node. Only `menu` paints a
+ * surface; the window and its decoration stay transparent so the rounded
+ * corners show the desktop, not a square backdrop.
+ * Must stay after sections 4, 5 and 9.
+ * ========================================================================== */
 window.popup,
-window.background.popup,
-window.background.csd.popup,
-.popup,
-.popup.background,
+window.popup.background,
+window.popup.csd,
 window.popup > decoration,
-.csd.popup > decoration {
+window.popup.csd > decoration {
   background-color: transparent;
   background-image: none;
   border: none;
@@ -2255,75 +2297,33 @@ window.popup > decoration,
   margin: 0;
 }
 
-/* menus: one uniform 1px border, rounded, items inset so the hover pill
- * never touches or squares off the corners */
-menu,
-.menu,
-.context-menu {
-  background-color: @bg0_soft;
-  background-clip: padding-box;
-  border: 1px solid @bg3;
-  border-radius: 8px;
-  padding: 4px;
+/* no compositor: the window cannot be transparent, so give it the menu color
+ * and let the menu draw the only border */
+window.popup.solid-csd {
+  background-color: @bg1;
 }
 
-menu menuitem,
-.menu menuitem,
-.context-menu menuitem {
-  margin: 0;
-  border-radius: 6px;
+window.popup.solid-csd > decoration {
+  border: none;
 }
 
-menu menuitem:hover,
-menu menuitem:hover:backdrop,
-.menu menuitem:hover,
-.context-menu menuitem:hover {
-  background-color: @bg2;
-  border-radius: 6px;
-}
-
-menu separator,
-.menu separator,
-.context-menu separator {
-  margin: 4px 6px;
-}
-
-/* the menubar's own dropdowns */
-menubar > menuitem {
-  border-radius: 6px;
-}
-
-/* tooltips are their own ARGB window too */
-tooltip,
-tooltip.background {
-  background-color: @bg0_soft;
-  background-clip: padding-box;
-  border: 1px solid @bg4;
-  border-radius: 6px;
-  box-shadow: none;
-}
-
-tooltip decoration {
+/* rows built from boxes (nm-applet Wi-Fi list and section headers) and plain
+ * labels/images never paint their own background; the menuitem does */
+menu menuitem > box,
+menu menuitem > box > label,
+menu menuitem > box > image,
+menu menuitem > label,
+menu menuitem > image {
   background-color: transparent;
-  border-radius: 6px;
-  box-shadow: none;
-  margin: 0;
+  background-image: none;
 }
 
-/* combo / dropdown popup lists (GTK3 popup windows) */
-combobox window.popup menu,
-combobox menu {
-  border-radius: 8px;
+/* insensitive items are nm-applet's section headers (label between two
+ * separators): keep the text dim and the rules visible */
+menu menuitem:disabled > box > label {
+  color: @fg4;
 }
 
-/* on-screen-display style floating bars */
-.osd {
-  border-radius: 10px;
-  background-clip: padding-box;
-}
-
-/* in-window popovers (GTK3) */
-popover.background {
-  border-radius: 10px;
-  background-clip: padding-box;
+menu menuitem:disabled > box > separator {
+  background-color: @bg3;
 }
